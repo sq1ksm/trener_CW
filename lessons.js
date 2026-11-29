@@ -34,6 +34,20 @@ const kochScope = document.getElementById("koch-scope");
 let targetWord = "SQ1KSM", typedWord = "", passedCount = 0, errorCount = 0, currentWordErrorCount = 0, isPlayingDemo = false, demoAbort = false;
 let qsoScrollAnimationFrame = null, qsoScrollTarget = 0;
 const CALLSIGN_SUFFIXES = new Array("P", "QRP", "MM");
+const CALLSIGN_PREFIXES_1 = new Array("K", "W", "N", "G", "F", "I", "M");
+const CALLSIGN_PREFIXES_2 = new Array("SP", "SQ", "SO", "SN", "3Z", "HF", "DL", "OK", "OM", "OE", "HA", "LY", "YL", "ES", "OH", "SM", "LA", "OZ", "PA", "ON", "F5", "G4", "M0", "I2", "EA", "CT", "K1", "W2", "N3", "VE");
+const CALLSIGN_PREFIXES = new Array(
+    "SP", "DL", "F", "G", "M", "EI", "PA", "ON", "LX", "HB9", "HB0", "OE", "OK", "OM", "HA", "S5", "9A", "I", "T7", "1A",
+    "SV", "SV5", "SV9", "TA", "LZ", "YO", "YU", "Z3", "ZA", "OH", "OH0", "OJ0", "SM", "LA", "OZ", "OX", "TF", "YL", "LY", "ES",
+    "EA", "EA6", "EA8", "EA9", "CT", "CT3", "CU", "UR", "UX", "UY", "UZ", "EM", "EN", "EO", "EW", "ER", "EU", "4X", "A4", "A6",
+    "A7", "HZ", "JY", "SU", "ZS", "V5", "A2", "7P", "3DA", "C9", "K", "W", "N", "VE", "VO", "VY", "XE", "TI", "TG", "HP", "CM",
+    "CO", "HI", "KP4", "HK", "YV", "PY", "PP", "PQ", "PR", "PS", "PT", "PU", "PV", "PW", "PX", "ZV", "ZW", "ZX", "ZY", "ZZ",
+    "LU", "LW", "AY", "AZ", "CX", "CE", "ZP", "CP", "JA", "JE", "JF", "JG", "JH", "JI", "JJ", "JK", "JL", "JM", "JN", "JO",
+    "JP", "JQ", "JR", "JS", "BY", "BG", "BH", "BI", "BL", "BM", "BN", "BO", "BP", "BQ", "BR", "BS", "BT", "BU", "BV", "BW",
+    "BX", "HL", "DS", "6K", "DU", "HS", "E2", "9M2", "9M6", "9V", "YB", "YC", "YD", "YE", "YF", "YG", "YH", "VK", "VK9", "ZL",
+    "3D2", "KH2", "KH6", "KH0", "KH8", "KL7", "VP2E", "VP2M", "VP2V", "VP5", "VP6", "VP8", "VP9", "VP8G", "VP8H", "ZB2", "GI",
+    "GD", "GW", "GU", "GJ"
+);
 const SHORTCUT_CODE_SETS = {
     common: {
         q: new Array("QRG", "QRM", "QRN", "QRO", "QRP", "QRQ", "QRS", "QRT", "QRV", "QRZ", "QSB", "QSK", "QSL", "QSO", "QSX", "QSY", "QTH", "QTR"),
@@ -285,7 +299,7 @@ function updateLessonControlsUI() {
 
     if (lessonLen) {
         const prevVal = lessonLen.value;
-        const lengths = isCallsign ? new Array(3, 4, 5, 6, 8, 10) : new Array(1, 2, 3, 4, 5, 6, 8, 10);
+        const lengths = isCallsign ? new Array(3, 4, 5, 6, 8) : new Array(1, 2, 3, 4, 5, 6, 8, 10);
         const labels = {
             1: "1 znak (bardzo łatwy)", 2: "2 znaki", 3: "3 znaki",
             4: "4 znaki (łatwy)", 5: "5 znaków", 6: "6 znaków (standard)",
@@ -334,10 +348,13 @@ function updateLessonControlsUI() {
         else if (mode === "mixed") lessonLegend.textContent = `Losowe znaki — litery A–Z i cyfry 0–9; ${lengthLabel}.`;
         else if (isCallsign) {
             const suffixMode = callsignSuffix ? callsignSuffix.value : "none";
-            const suffixDescription = suffixMode === "question"
-                ? "zakończony -?"
-                : suffixMode === "random" ? "losowy sufiks" : "bez sufiksu";
-            lessonLegend.textContent = `Znaki wywoławcze: ${lengthLabel}; ${suffixDescription}`;
+            const additionDescription = {
+                none: "bez dodatku",
+                random: "losowy sufiks",
+                prefix: "losowy prefiks",
+                question: "znak zapytania"
+            }[suffixMode] || "bez dodatku";
+            lessonLegend.textContent = `Znaki wywoławcze: ${lengthLabel}; ${additionDescription}.`;
         }
         else lessonLegend.textContent = `Lekcja telegrafii — ${len === 1 ? "1-znakowe" : len + "-znakowe"} z lekcji.`;
     }
@@ -409,11 +426,9 @@ function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function generateCallsign(len) {
     const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", digits = "0123456789";
-    const prefixes2 = new Array("SP", "SQ", "SO", "SN", "3Z", "HF", "DL", "OK", "OM", "OE", "HA", "LY", "YL", "ES", "OH", "SM", "LA", "OZ", "PA", "ON", "F5", "G4", "M0", "I2", "EA", "CT", "K1", "W2", "N3", "VE");
-    const prefixes1 = new Array("K", "W", "N", "G", "F", "I", "M");
-    if (len <= 3) return randItem(prefixes1) + randChar(digits) + (len === 3 ? randChar(letters) : "");
-    if (len === 4) return randItem(prefixes2) + randChar(digits) + randChar(letters);
-    const base = randItem(prefixes2) + randChar(digits);
+    if (len <= 3) return randItem(CALLSIGN_PREFIXES_1) + randChar(digits) + (len === 3 ? randChar(letters) : "");
+    if (len === 4) return randItem(CALLSIGN_PREFIXES_2) + randChar(digits) + randChar(letters);
+    const base = randItem(CALLSIGN_PREFIXES_2) + randChar(digits);
     return base + Array.from({ length: len - base.length }, () => randChar(letters)).join("");
 }
 
@@ -496,6 +511,10 @@ function generateLessonWord() {
     if (mode === "callsign") {
         const callsign = generateCallsign(len);
         if (callsignSuffix && callsignSuffix.value === "question") return `${callsign}?`;
+        if (callsignSuffix && callsignSuffix.value === "prefix") {
+            const availablePrefixes = CALLSIGN_PREFIXES.filter(prefix => !callsign.startsWith(prefix));
+            return `${randItem(availablePrefixes)}/${callsign}`;
+        }
         return callsignSuffix && callsignSuffix.value === "random"
             ? `${callsign}/${randItem(CALLSIGN_SUFFIXES)}`
             : callsign;
