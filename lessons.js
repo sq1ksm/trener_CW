@@ -28,6 +28,8 @@ const kochStage = document.getElementById("koch-stage");
 const kochScope = document.getElementById("koch-scope");
 
 let targetWord = "SQ1KSM", typedWord = "", passedCount = 0, errorCount = 0, currentWordErrorCount = 0, isPlayingDemo = false, demoAbort = false;
+let qsoScrollAnimationFrame = null, qsoScrollTarget = 0;
+const CALLSIGN_SUFFIXES = new Array("P", "QRP", "MM");
 const skipAfterThreeErrorsCheck = document.getElementById("skip-after-three-errors-check");
 const skipAfterErrorsSlider = document.getElementById("skip-after-errors-slider");
 let customWords = new Array(), customWordIdx = 0;
@@ -38,6 +40,45 @@ let receiveCountdownShown = false, receiveCountdownPromise = null;
 function clearReceiveRevealTimer() {
     if (receiveRevealTimer !== null) clearTimeout(receiveRevealTimer);
     receiveRevealTimer = null;
+}
+
+function resetQsoScroll() {
+    if (qsoScrollAnimationFrame !== null) cancelAnimationFrame(qsoScrollAnimationFrame);
+    qsoScrollAnimationFrame = null;
+    qsoScrollTarget = 0;
+    lessonGridEl.scrollLeft = 0;
+}
+
+function scrollQsoTo(target) {
+    target = Math.max(0, target);
+    if (Math.abs(target - qsoScrollTarget) < 1) return;
+    if (qsoScrollAnimationFrame !== null) cancelAnimationFrame(qsoScrollAnimationFrame);
+    qsoScrollAnimationFrame = null;
+
+    const start = lessonGridEl.scrollLeft;
+    const distance = target - start;
+    qsoScrollTarget = target;
+    if (Math.abs(distance) < 1) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+        lessonGridEl.scrollLeft = target;
+        return;
+    }
+
+    const duration = Math.min(3200, Math.max(1800, Math.abs(distance) * 9));
+    const startTime = performance.now();
+    const animate = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = progress * progress * (3 - 2 * progress);
+        lessonGridEl.scrollLeft = start + distance * eased;
+        if (progress < 1) {
+            qsoScrollAnimationFrame = requestAnimationFrame(animate);
+        } else {
+            qsoScrollAnimationFrame = null;
+        }
+    };
+    qsoScrollAnimationFrame = requestAnimationFrame(animate);
 }
 
 receiveRevealDelaySlider.addEventListener("input", () => {
@@ -175,7 +216,7 @@ function updateLessonControlsUI() {
     const mode = lessonType.value;
     const isFile = mode === "file", isQso = mode === "qso", isKoch = mode === "koch", isFree = mode === "free", isCallsign = mode === "callsign";
     const isReceive = lessonDirection && lessonDirection.value === "receive";
-    if (receiveStartBtn) receiveStartBtn.style.display = isReceive && !receiveStarted ? "inline-block" : "none";
+    if (receiveStartBtn) receiveStartBtn.style.display = isReceive && !receiveStarted ? "inline-flex" : "none";
 
     if (lessonLen) {
         const prevVal = lessonLen.value;
@@ -211,7 +252,18 @@ function updateLessonControlsUI() {
         lessonLegend.textContent = `Metoda Kocha — Lekcja ${idx + 1} (${activeChars})`;
     } else {
         const len = Number(lessonLen.value);
-        lessonLegend.textContent = `Lekcja telegrafii — ${len === 1 ? "1-znakowe" : len + "-znakowe"} grupy / znaki wywoławcze`;
+        const lengthLabel = len === 1 ? "1 znak" : `${len} ${len <= 4 ? "znaki" : "znaków"}`;
+        if (mode === "letters") lessonLegend.textContent = `Tylko litery — losowe litery z zakresu A–Z; ${lengthLabel}.`;
+        else if (mode === "digits") lessonLegend.textContent = `Tylko cyfry — losowe cyfry z zakresu 0–9; ${lengthLabel}.`;
+        else if (mode === "mixed") lessonLegend.textContent = `Losowe znaki — litery A–Z i cyfry 0–9; ${lengthLabel}.`;
+        else if (isCallsign) {
+            const suffixMode = callsignSuffix ? callsignSuffix.value : "none";
+            const suffixDescription = suffixMode === "question"
+                ? "zakończony -?"
+                : suffixMode === "random" ? "losowy sufiks" : "bez sufiksu";
+            lessonLegend.textContent = `Znaki wywoławcze: ${lengthLabel}; ${suffixDescription}`;
+        }
+        else lessonLegend.textContent = `Lekcja telegrafii — ${len === 1 ? "1-znakowe" : len + "-znakowe"} z lekcji.`;
     }
 }
 
@@ -357,9 +409,8 @@ function generateLessonWord() {
     if (mode === "callsign") {
         const callsign = generateCallsign(len);
         if (callsignSuffix && callsignSuffix.value === "question") return `${callsign}?`;
-        const suffixes = new Array("P", "QRP", "MM");
         return callsignSuffix && callsignSuffix.value === "random"
-            ? `${callsign}/${randItem(suffixes)}`
+            ? `${callsign}/${randItem(CALLSIGN_SUFFIXES)}`
             : callsign;
     }
     if (mode === "letters") return Array.from({ length: len }, () => randChar(letters)).join("");
@@ -378,7 +429,8 @@ function fmtChar(ch) { return ch === "0" ? "Ø" : ch; }
 
 function renderLesson() {
     if (lessonDirection && lessonDirection.value === "receive") {
-        lessonGridEl.classList.remove("qso-mode");
+        resetQsoScroll();
+        lessonGridEl.classList.remove("qso-mode", "spaced-word-mode", "long-word", "scrolling-qso");
         lessonGridEl.classList.add("receive-mode");
         lessonGridEl.style.removeProperty("--cols");
         lessonGridEl.innerHTML = "";
@@ -401,7 +453,9 @@ function renderLesson() {
     }
 
     if (lessonType.value === "free") {
+        resetQsoScroll();
         lessonGridEl.classList.remove("receive-mode");
+        lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso");
         lessonGridEl.classList.add("qso-mode");
         lessonGridEl.style.removeProperty("--cols");
         lessonGridEl.innerHTML = "";
@@ -425,28 +479,65 @@ function renderLesson() {
     lessonGridEl.classList.remove("receive-mode");
     const targetTokens = tokenizeWord(targetWord), typedTokens = tokenizeWord(typedWord);
     const hasSpaces = targetTokens.includes(" ");
+    const isLongQso = lessonType.value === "qso" && targetTokens.length > 25;
+    if (!isLongQso || typedTokens.length === 0) resetQsoScroll();
+    lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso");
     lessonGridEl.innerHTML = "";
 
     if (hasSpaces) {
         lessonGridEl.classList.add("qso-mode");
+        lessonGridEl.classList.add("spaced-word-mode");
+        if (isLongQso) lessonGridEl.classList.add("scrolling-qso");
         lessonGridEl.style.removeProperty("--cols");
+        const words = [];
+        let wordIndices = [];
         for (let i = 0; i < targetTokens.length; i++) {
-            const pair = document.createElement("div"); pair.className = "qso-pair";
-            const top = document.createElement("div"); top.className = "cell-target";
-            if (targetTokens[i] === " ") { top.textContent = "␣"; top.classList.add("cell-space"); }
-            else top.textContent = fmtChar(targetTokens[i]);
+            if (targetTokens[i] === " ") {
+                if (wordIndices.length > 0) words.push(wordIndices);
+                wordIndices = [];
+                continue;
+            }
+            wordIndices.push(i);
+        }
+        if (wordIndices.length > 0) words.push(wordIndices);
 
-            const bot = document.createElement("div"); bot.className = "cell-typed";
-            if (i < typedTokens.length) {
-                bot.textContent = typedTokens[i] === " " ? "␣" : fmtChar(typedTokens[i]);
-                bot.classList.add(typedTokens[i] === targetTokens[i] ? "ch-ok" : "ch-err");
-            } else bot.textContent = "\u00A0";
+        let line = document.createElement("div");
+        line.className = "qso-line";
+        const wordRows = [];
+        for (const indices of words) {
+            const wordRow = document.createElement("div");
+            wordRow.className = "qso-word";
+            for (const i of indices) {
+                const pair = document.createElement("div"); pair.className = "qso-pair";
+                const top = document.createElement("div"); top.className = "cell-target";
+                top.textContent = fmtChar(targetTokens[i]);
 
-            pair.appendChild(top); pair.appendChild(bot); lessonGridEl.appendChild(pair);
+                const bot = document.createElement("div"); bot.className = "cell-typed";
+                if (i < typedTokens.length) {
+                    bot.textContent = fmtChar(typedTokens[i]);
+                    bot.classList.add(typedTokens[i] === targetTokens[i] ? "ch-ok" : "ch-err");
+                } else bot.textContent = "\u00A0";
+
+                pair.appendChild(top); pair.appendChild(bot); wordRow.appendChild(pair);
+            }
+            line.appendChild(wordRow);
+            wordRows.push(wordRow);
+        }
+        if (line.childElementCount > 0) {
+            lessonGridEl.appendChild(line);
+            if (isLongQso) {
+                let activeWordIndex = words.findIndex(indices => typedTokens.length <= indices[indices.length - 1]);
+                if (activeWordIndex < 0) activeWordIndex = words.length - 1;
+                const activeWord = wordRows[activeWordIndex];
+                const offset = activeWord.getBoundingClientRect().left
+                    - lessonGridEl.getBoundingClientRect().left + lessonGridEl.scrollLeft;
+                scrollQsoTo(offset);
+            }
         }
     } else {
         lessonGridEl.classList.remove("qso-mode");
         lessonGridEl.style.setProperty("--cols", Math.max(1, targetTokens.length));
+        lessonGridEl.classList.toggle("long-word", targetTokens.length > 6);
         for (let i = 0; i < targetTokens.length; i++) {
             const top = document.createElement("div"); top.className = "cell-target";
             top.textContent = fmtChar(targetTokens[i]); lessonGridEl.appendChild(top);
@@ -513,7 +604,7 @@ function triggerLessonFail(msg, reason) {
 function stopDemoWord() {
     demoAbort = true; isPlayingDemo = false; toneOff();
     if (playDemoBtn) {
-        playDemoBtn.textContent = "🔊 Odtwórz";
+        playDemoBtn.textContent = "Odsłuchaj";
         playDemoBtn.classList.remove("danger-btn"); playDemoBtn.classList.add("nav-btn");
     }
 }
@@ -701,7 +792,7 @@ async function playDemoWord() {
 
     isPlayingDemo = true; demoAbort = false; initAudio();
     if (playDemoBtn) {
-        playDemoBtn.textContent = "⏹ Zatrzymaj";
+        playDemoBtn.textContent = "Zatrzymaj";
         playDemoBtn.classList.remove("nav-btn"); playDemoBtn.classList.add("danger-btn");
     }
     const d = Math.round(1200 / Number(playbackWpmSlider.value));
@@ -750,12 +841,15 @@ function syncFreeModeButtons() {
     const resetBtn = document.getElementById("lesson-reset-btn");
     const statsResetBtn = document.getElementById("stats-reset-btn");
     const autoBtn = document.getElementById("toggle-auto-btn");
-    if (nextBtn) nextBtn.textContent = isFree ? "Wyczyść" : "Następny";
-    if (resetBtn) resetBtn.style.display = isFree ? "none" : "inline-block";
-    if (statsResetBtn) statsResetBtn.style.display = isFree ? "none" : "inline-block";
+    if (nextBtn) {
+        nextBtn.textContent = isFree ? "Wyczyść" : "Następny";
+        nextBtn.classList.toggle("m3-btn-destructive", isFree);
+    }
+    if (resetBtn) resetBtn.style.display = isFree ? "none" : "inline-flex";
+    if (statsResetBtn) statsResetBtn.style.display = isFree ? "none" : "inline-flex";
     if (autoBtn) {
         // 🔧 Auto-QSO nie ma sensu w trybie swobodnym (brak wzoru do nadania)
-        autoBtn.style.display = (isFree || isReceive) ? "none" : "inline-block";
+        autoBtn.style.display = (isFree || isReceive) ? "none" : "inline-flex";
         // Jeśli Auto-QSO było aktywne, a przechodzimy do free — wyłącz je
         if (isFree && autoQsoActive) setAutoQsoMode(false);
     }
@@ -781,7 +875,7 @@ function setAutoQsoMode(active) {
     document.body.classList.toggle("auto-qso-mode", active);
     const btn = document.getElementById("toggle-auto-btn");
     if (btn) {
-        btn.textContent = active ? "⏹ Stop" : "🎧 Auto-QSO";
+        btn.textContent = active ? "Stop" : "Auto-QSO";
         btn.classList.toggle("danger-btn", active);
         btn.classList.toggle("nav-btn", !active);
     }
@@ -957,7 +1051,7 @@ if (statsResetBtn) {
             msg: `Zaliczone: ${passedCount} | Błędy: ${errorCount}\n\nTej operacji nie można cofnąć.`,
             okText: "Tak, zeruj",
             cancelText: "Anuluj",
-            icon: "🔄",
+            icon: "↻",
             danger: true
         });
         if (!ok) return;
@@ -978,7 +1072,7 @@ if (lessonDirection) lessonDirection.addEventListener("change", () => {
     nextLessonWord(true, false);
 });
 lessonLen.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
-if (callsignSuffix) callsignSuffix.addEventListener("change", () => { lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
+if (callsignSuffix) callsignSuffix.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
 fileOrder.addEventListener("change", () => { customWordIdx = 0; lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
 if (kochStage) kochStage.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
 if (kochScope) kochScope.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });

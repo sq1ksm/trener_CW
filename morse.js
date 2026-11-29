@@ -21,11 +21,31 @@ function stripPolishChars(str) {
 }
 
 const settingsDrawer = document.getElementById("settings-drawer");
-document.getElementById("toggle-settings-btn").addEventListener("click", () => settingsDrawer.classList.toggle("open"));
+const settingsToggleBtn = document.getElementById("toggle-settings-btn");
+const closeSettingsBtn = document.getElementById("close-settings-btn");
+settingsToggleBtn.setAttribute("aria-controls", "settings-drawer");
+settingsToggleBtn.setAttribute("aria-haspopup", "dialog");
+settingsToggleBtn.setAttribute("aria-expanded", "false");
+settingsToggleBtn.addEventListener("click", () => {
+    if (settingsDrawer.open) settingsDrawer.close();
+    else {
+        if (window.matchMedia("(max-width: 700px)").matches) settingsDrawer.showModal();
+        else settingsDrawer.show();
+        settingsToggleBtn.setAttribute("aria-expanded", "true");
+    }
+});
+closeSettingsBtn.addEventListener("click", () => settingsDrawer.close());
+settingsDrawer.addEventListener("close", () => settingsToggleBtn.setAttribute("aria-expanded", "false"));
 
 const unlockBtn = document.getElementById("unlock-audio-btn");
+const unlockBtnSlot = unlockBtn ? unlockBtn.closest(".topbar-action-slot") : null;
 let audioCtx = null, osc = null, gainNode = null, volume = 0.5, toneFreq = 700, audioUnlocked = false;
 let keepAliveOsc = null, keepAliveGain = null;
+
+function hideUnlockAudioButton() {
+    if (unlockBtn) unlockBtn.style.display = "none";
+    if (unlockBtnSlot) unlockBtnSlot.classList.add("is-collapsed");
+}
 
 function initAudio() {
     if (!audioCtx) {
@@ -52,12 +72,12 @@ function initAudio() {
         audioCtx.resume().then(() => {
             if (audioCtx.state === "running") {
                 audioUnlocked = true;
-                if (unlockBtn) unlockBtn.style.display = "none";
+                hideUnlockAudioButton();
             }
         }).catch(() => { });
     } else if (audioCtx.state === "running") {
         audioUnlocked = true;
-        if (unlockBtn) unlockBtn.style.display = "none";
+        hideUnlockAudioButton();
     }
 }
 

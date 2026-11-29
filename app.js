@@ -196,7 +196,7 @@ const fsBtn = document.getElementById("fullscreen-btn");
 function setFocusMode(active) {
     document.body.classList.toggle("focus-mode", active);
     if (fsBtn) {
-        fsBtn.textContent = active ? "✕ Wyjdź" : "Tryb ⛶";
+        fsBtn.textContent = active ? "Wyjdź" : "Pełny ekran";
         fsBtn.classList.toggle("danger-btn", active);
         fsBtn.classList.toggle("nav-btn", !active);
     }
@@ -250,33 +250,90 @@ document.addEventListener("fullscreenchange", () => {
 // Instalacja PWA i obsługa trybu offline
 let installPrompt = null;
 const installBtn = document.getElementById("install-app-btn");
+const installBtnSlot = installBtn ? installBtn.closest(".topbar-action-slot") : null;
+let installBtnHideTimeout = null;
+const iosInstallModal = document.getElementById("ios-install-modal");
+const iosInstallCloseBtn = document.getElementById("ios-install-close");
+const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let iosInstallPreviousFocus = null;
+
+function showInstallButtonTemporarily() {
+    if (!installBtn) return;
+    installBtn.hidden = false;
+    if (installBtnSlot) installBtnSlot.classList.remove("is-collapsed");
+    if (installBtnHideTimeout !== null) clearTimeout(installBtnHideTimeout);
+    installBtnHideTimeout = setTimeout(() => {
+        installBtnHideTimeout = null;
+        hideInstallButton();
+    }, 7000);
+}
+
+function hideInstallButton() {
+    if (installBtnHideTimeout !== null) {
+        clearTimeout(installBtnHideTimeout);
+        installBtnHideTimeout = null;
+    }
+    if (installBtn) installBtn.hidden = true;
+    if (installBtnSlot) installBtnSlot.classList.add("is-collapsed");
+}
+
+function closeIosInstallHelp() {
+    if (!iosInstallModal) return;
+    iosInstallModal.classList.remove("open");
+    iosInstallModal.setAttribute("aria-hidden", "true");
+    if (iosInstallPreviousFocus && iosInstallPreviousFocus.isConnected) {
+        iosInstallPreviousFocus.focus();
+    }
+}
+
+function openIosInstallHelp() {
+    if (!iosInstallModal || !iosInstallCloseBtn) {
+        console.error("Nie znaleziono okna instrukcji instalacji iOS.");
+        return;
+    }
+    iosInstallPreviousFocus = document.activeElement;
+    iosInstallModal.classList.add("open");
+    iosInstallModal.setAttribute("aria-hidden", "false");
+    iosInstallCloseBtn.focus();
+}
+
+if (installBtn && isIosDevice) showInstallButtonTemporarily();
+if (iosInstallCloseBtn) iosInstallCloseBtn.addEventListener("click", closeIosInstallHelp);
+if (iosInstallModal) {
+    iosInstallModal.addEventListener("click", event => {
+        if (event.target === iosInstallModal) closeIosInstallHelp();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && iosInstallModal.classList.contains("open")) {
+            closeIosInstallHelp();
+        }
+    });
+}
 
 window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
-    if (installBtn) installBtn.hidden = false;
+    showInstallButtonTemporarily();
 });
 
 if (installBtn) {
     installBtn.addEventListener("click", async () => {
         if (!installPrompt) {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-            if (isIOS) {
-                alert("Na iPhone/iPad: naciśnij Udostępnij, a następnie „Do ekranu głównego”.");
-            }
+            if (isIosDevice) openIosInstallHelp();
             return;
         }
 
         installPrompt.prompt();
         await installPrompt.userChoice;
         installPrompt = null;
-        installBtn.hidden = true;
+        hideInstallButton();
     });
 }
 
 window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    if (installBtn) installBtn.hidden = true;
+    hideInstallButton();
 });
 
 if ("serviceWorker" in navigator) {
@@ -286,3 +343,45 @@ if ("serviceWorker" in navigator) {
         });
     });
 }
+
+/* ============================================================
+   🎛️ Automatyczna aktualizacja postępu i kolorów suwaków M3
+   ============================================================ */
+(function initMaterial3Sliders() {
+    const syncSlider = (slider) => {
+        const min = parseFloat(slider.min) || 0;
+        const max = parseFloat(slider.max) || 100;
+        const val = parseFloat(slider.value) || 0;
+        const percent = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        slider.style.setProperty('--progress', `${Math.min(100, Math.max(0, percent))}%`);
+
+        if (slider.style.accentColor) {
+            slider.style.setProperty('--slider-color', slider.style.accentColor);
+        } else {
+            slider.style.removeProperty('--slider-color');
+        }
+    };
+
+    const sliders = document.querySelectorAll('input[type="range"]');
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+    sliders.forEach((slider) => {
+        slider.addEventListener('input', () => syncSlider(slider));
+        slider.addEventListener('change', () => syncSlider(slider));
+
+        Object.defineProperty(slider, 'value', {
+            get() {
+                return valueDescriptor.get.call(this);
+            },
+            set(newVal) {
+                valueDescriptor.set.call(this, newVal);
+                syncSlider(this);
+            }
+        });
+
+        const observer = new MutationObserver(() => syncSlider(slider));
+        observer.observe(slider, { attributes: true, attributeFilter: ['style', 'min', 'max'] });
+
+        syncSlider(slider);
+    });
+})();

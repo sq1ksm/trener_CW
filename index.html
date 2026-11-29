@@ -13,8 +13,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Trener Telegrafii CW (MIDI) by SQ1KSM v3</title>
-    <link rel="stylesheet" href="style.css?v=16">
+    <title>Trener Telegrafii CW by SQ1KSM | v2</title>
+    <link rel="stylesheet" href="style.css?v=46">
 </head>
 
 <body>
@@ -124,14 +124,34 @@
 
 
     <div class="topbar">
-        <h1>Trener Telegrafii CW by SQ1KSM</h1>
+        <h1>Trener Telegrafii CW <span class="topbar-brand-credit">by SQ1KSM | v2</span></h1>
         <div class="row">
-            <button id="install-app-btn" class="install-btn" type="button" hidden>⬇ Zainstaluj aplikację</button>
-            <button id="unlock-audio-btn" class="danger-btn">🔇 Włącz dźwięk</button>
             <span id="quick-wpm-badge" style="color:#7fd1b9; font-weight:bold; font-size:.95rem;">20 WPM</span>
-            <a href="pomoc.html" target="_blank" style="text-decoration:none;"><button type="button" class="nav-btn">❓
-                    POMOC</button></a>
-            <button id="toggle-settings-btn" class="force-btn">⚙ Ustawienia</button>
+
+            <div class="topbar-utility-actions">
+                <div class="topbar-action-slot topbar-action-slot-install">
+                    <button id="install-app-btn" class="install-btn m3-btn m3-btn-filled m3-btn-compact"
+                        type="button" hidden>Zainstaluj</button>
+                </div>
+                <div class="topbar-action-slot topbar-action-slot-audio">
+                    <button id="unlock-audio-btn" class="m3-btn m3-btn-outlined m3-btn-compact">Włącz dźwięk</button>
+                </div>
+                <!-- Material Design 3: Outlined Button (Pomoc) -->
+                <a href="pomoc.html" target="_blank" rel="noopener" class="m3-btn m3-btn-outlined">
+                    <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/>
+                    </svg>
+                    <span>Pomoc</span>
+                </a>
+
+                <!-- Material Design 3: Filled Button (Ustawienia) -->
+                <button id="toggle-settings-btn" type="button" class="m3-btn m3-btn-filled">
+                    <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                    <span>Ustawienia</span>
+                </button>
+            </div>
         </div>
     </div>
     <p class="status" id="status">Inicjalizacja Web MIDI…</p>
@@ -209,43 +229,60 @@
 
 
 
-    <div id="settings-drawer" class="drawer">
+    <dialog id="settings-drawer" class="settings-dialog" aria-labelledby="settings-dialog-title">
+        <div class="settings-dialog-header">
+            <h2 id="settings-dialog-title">Ustawienia</h2>
+            <button type="button" id="close-settings-btn" class="settings-dialog-close"
+                aria-label="Zamknij ustawienia" title="Zamknij">
+                <svg class="settings-dialog-close-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="settings-dialog-content">
         <fieldset>
             <legend>Dane stacji (do łączności QSO)</legend>
-            <div class="row">
-                <label>Twój znak:
-                    <input id="my-call-input" type="text" value="SQ1KSM" maxlength="12"
-                        style="width:7em; text-transform:uppercase; font-family:ui-monospace, monospace; font-weight:bold; background:#0d0f12; color:#7fd1b9; border:1px solid #2a2f38; border-radius:4px; padding:.35rem .5rem;">
-                </label>
-                <label>Imię:
-                    <input id="my-name-input" type="text" value="SLAWEK" maxlength="15"
-                        style="width:6em; text-transform:uppercase; font-family:ui-monospace, monospace; background:#0d0f12; color:#e6e6e6; border:1px solid #2a2f38; border-radius:4px; padding:.35rem .5rem;">
-                </label>
-                <label>QTH:
-                    <input id="my-qth-input" type="text" value="KOSTRZYN" maxlength="20"
-                        style="width:8em; text-transform:uppercase; font-family:ui-monospace, monospace; background:#0d0f12; color:#e6e6e6; border:1px solid #2a2f38; border-radius:4px; padding:.35rem .5rem;">
-                </label>
-                <label>Lokator:
-                    <input id="my-locator-input" type="text" value="JO72IP" maxlength="8"
-                        style="width:6em; text-transform:uppercase; font-family:ui-monospace, monospace; background:#0d0f12; color:#e6e6e6; border:1px solid #2a2f38; border-radius:4px; padding:.35rem .5rem;">
-                </label>
+            <div class="m3-fields-grid">
+                <div class="m3-field">
+                    <input id="my-call-input" type="text" placeholder=" " value="SQ1KSM" maxlength="12" autocomplete="off">
+                    <label for="my-call-input">Twój znak</label>
+                </div>
+                <div class="m3-field">
+                    <input id="my-name-input" type="text" placeholder=" " value="SLAWEK" maxlength="15" autocomplete="off">
+                    <label for="my-name-input">Imię</label>
+                </div>
+                <div class="m3-field">
+                    <input id="my-qth-input" type="text" placeholder=" " value="KOSTRZYN" maxlength="20" autocomplete="off">
+                    <label for="my-qth-input">QTH</label>
+                </div>
+                <div class="m3-field">
+                    <input id="my-locator-input" type="text" placeholder=" " value="JO72IP" maxlength="8" autocomplete="off">
+                    <label for="my-locator-input">Lokator</label>
+                </div>
             </div>
         </fieldset>
 
         <fieldset>
             <legend>Połączenie MIDI (Dongle Vail)</legend>
-            <div class="row">
-                <label>Wejście (Odbiór): <select id="midi-in"></select></label>
-                <label>Wyjście (Dongle): <select id="midi-out"></select></label>
-                <label>Kanał:
-                    <select id="midi-ch">
+            <div class="row midi-port-row">
+                <div class="m3-select-box midi-port-select">
+                    <select id="midi-in" aria-labelledby="midi-in-label"></select>
+                    <label id="midi-in-label" for="midi-in">Wejście (Odbiór)</label>
+                </div>
+                <div class="m3-select-box midi-port-select">
+                    <select id="midi-out" aria-labelledby="midi-out-label"></select>
+                    <label id="midi-out-label" for="midi-out">Wyjście (Dongle)</label>
+                </div>
+                <div class="m3-select-box midi-channel-select">
+                    <select id="midi-ch" aria-labelledby="midi-ch-label">
                         <option value="all" selected>Wszystkie</option>
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
                         <option value="4">4</option>
                     </select>
-                </label>
+                    <label id="midi-ch-label" for="midi-ch">Kanał</label>
+                </div>
             </div>
             <div class="row">
                 <label class="checkbox-label"
@@ -253,18 +290,16 @@
                     <input type="checkbox" id="any-note"> Akceptuj dowolną nutę MIDI
                 </label>
             </div>
-            <div class="row" style="margin-top:.4rem;">
-                <span id="note-selectors"
-                    style="display: inline-flex; align-items: center; gap: 12px; flex-wrap:wrap; background: rgba(0, 0, 0, 0.25); border: 1px solid #2d3748; border-radius: 6px; padding: 4px 10px;">
-                    <span
-                        style="font-size: 0.85em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px;">Mapowanie klucza:</span>
-                    <label style="display: inline-flex; align-items: center; gap: 5px; margin: 0;">
-                        DIT — lewa <input type="number" id="note-dit" min="0" max="127" value="1"
-                            style="width: 48px; text-align: center; padding: 2px 4px;">
+            <div class="row midi-mapping-row">
+                <span id="note-selectors" class="midi-note-mapping">
+                    <span class="midi-note-mapping-title">Mapowanie klucza</span>
+                    <label class="midi-note-field" for="note-dit">
+                        <span>DIT — lewa</span>
+                        <input type="number" id="note-dit" min="0" max="127" value="1">
                     </label>
-                    <label style="display: inline-flex; align-items: center; gap: 5px; margin: 0;">
-                        DAH — prawa <input type="number" id="note-dah" min="0" max="127" value="2"
-                            style="width: 48px; text-align: center; padding: 2px 4px;">
+                    <label class="midi-note-field" for="note-dah">
+                        <span>DAH — prawa</span>
+                        <input type="number" id="note-dah" min="0" max="127" value="2">
                     </label>
                 </span>
             </div>
@@ -273,27 +308,27 @@
         <fieldset>
             <legend>Odsłuch Audio (Sidetone)</legend>
             <div class="row">
-                <label style="flex:1; min-width:200px;">Głośność: <input id="vol-slider" type="range" min="0" max="100"
+                <label class="settings-range-label" style="flex:1; min-width:200px;"><span>Głośność:</span> <input id="vol-slider" type="range" min="0" max="100"
                         value="50"><output id="vol-out">50%</output></label>
-                <label style="flex:1; min-width:200px;">Ton (Hz): <input id="freq-slider" type="range" min="300"
+                <label class="settings-range-label" style="flex:1; min-width:200px;"><span>Ton (Hz):</span> <input id="freq-slider" type="range" min="300"
                         max="1000" step="50" value="700"><output id="freq-out">700 Hz</output></label>
             </div>
         </fieldset>
 
         <fieldset>
             <legend>Tempo WPM, Przerwy i Kontrola Rytmu</legend>
-            <label>WPM (Dongle + Dekoder):
+            <label class="settings-range-label"><span>WPM (Dongle + Dekoder):</span>
                 <input id="wpm-slider" type="range" min="5" max="45" value="20">
                 <output id="wpm-out">20 WPM</output>
             </label>
-            <label>Maks. przerwa między literami (tolerancja dekodera):
+            <label class="settings-range-label"><span>Maks. przerwa między literami (tolerancja dekodera):</span>
                 <input id="char-gap-slider" type="range" min="2.5" max="7.0" step="0.5" value="3.0">
                 <output id="char-gap-out">3.0x dit</output>
             </label>
             <label style="margin-top:.6rem;">
                 <input id="strict-gap-check" type="checkbox" checked> Resetuj wyraz od nowa przy zbyt długiej przerwie
             </label>
-            <label id="max-gap-row" style="margin-top:.2rem;">Maks. przerwa w wyrazie (limit):
+            <label id="max-gap-row" class="settings-range-label" style="margin-top:.2rem;"><span>Maks. przerwa w wyrazie (limit):</span>
                 <input id="max-gap-slider" type="range" min="5" max="25" step="1" value="7">
                 <output id="max-gap-out">7x dit</output>
             </label>
@@ -310,12 +345,13 @@
                     <input id="skip-after-three-errors-check" type="checkbox">
                     Automatycznie przejdź dalej po błędach (Nadawanie)
                 </label>
-                <label id="skip-after-errors-row" style="display:none; margin:.25rem 0; flex:1; min-width:220px;">
+                <label id="skip-after-errors-row" class="settings-range-label" style="display:none; margin:.25rem 0; flex:1; min-width:220px;">
+                    <span>Liczba błędów:</span>
                     <input id="skip-after-errors-slider" type="range" min="1" max="10" step="1" value="3">
                     <output id="skip-after-errors-out">3 błędy</output>
                 </label>
             </div>
-            <label style="margin-top:.25rem;">Opóźnienie odpowiedzi i tekstu w trybie Odbiór:
+            <label class="settings-range-label" style="margin-top:.25rem;"><span>Opóźnienie odpowiedzi i tekstu w trybie Odbiór:</span>
                 <input id="receive-reveal-delay-slider" type="range" min="0" max="15" step="1" value="0">
                 <output id="receive-reveal-delay-out">0 s</output>
             </label>
@@ -331,7 +367,7 @@
                 <input id="sync-decoder" type="checkbox" checked> Synchronizuj dekoder z WPM nadawania
             </label>
             <div id="manual-rx-box" style="display:none;">
-                <label>Osobne WPM dekodera:
+                <label class="settings-range-label"><span>Osobne WPM dekodera:</span>
                     <input id="rx-wpm-slider" type="range" min="5" max="45" value="20">
                     <output id="rx-wpm-out">20 WPM</output>
                 </label>
@@ -340,7 +376,7 @@
                 <input id="sync-playback" type="checkbox" checked> Synchronizuj odtwarzanie z WPM nadawania
             </label>
             <div id="manual-playback-wpm-box" style="display:none;">
-                <label>Osobne WPM odtwarzania:
+                <label class="settings-range-label"><span>Osobne WPM odtwarzania:</span>
                     <input id="playback-wpm-slider" type="range" min="5" max="45" value="20">
                     <output id="playback-wpm-out">20 WPM</output>
                 </label>
@@ -352,21 +388,23 @@
             <legend>Zdarzenia MIDI (debug)</legend>
             <div id="log"></div>
         </fieldset>
-    </div>
+        </div>
+    </dialog>
 
-    <fieldset>
+    <fieldset class="lesson-fieldset">
         <legend id="lesson-legend">Lekcja telegrafii — grupy znaków / znaki wywoławcze</legend>
         <div class="lesson-settings">
             <div class="row lesson-main-settings">
-                <label>Tryb:
-                    <select id="lesson-direction">
-                        <option value="send" selected>Nadawanie</option>
-                        <option value="receive">Odbiór</option>
+                <div class="m3-select-box lesson-select-box lesson-direction-select">
+                    <select id="lesson-direction" aria-labelledby="lesson-direction-label"
+                        title="TX = Nadawanie, RX = Odbiór">
+                        <option value="send" title="Nadawanie" selected>TX</option>
+                        <option value="receive" title="Odbiór">RX</option>
                     </select>
-                </label>
-
-                <label>Lekcje:
-                    <select id="lesson-type">
+                    <label id="lesson-direction-label" for="lesson-direction">Tryb</label>
+                </div>
+                <div class="m3-select-box lesson-select-box lesson-type-select">
+                    <select id="lesson-type" aria-labelledby="lesson-type-label">
                         <option value="koch">Metoda Kocha</option>
                         <option value="letters">Tylko litery</option>
                         <option value="digits">Tylko cyfry</option>
@@ -376,12 +414,10 @@
                         <option value="free">Swobodne nadawanie</option>
                         <option value="file">Własny plik</option>
                     </select>
-                </label>
-            </div>
-
-            <div class="row lesson-extra-settings">
-                <label id="lesson-len-wrap">Długość:
-                    <select id="lesson-len">
+                    <label id="lesson-type-label" for="lesson-type">Lekcje</label>
+                </div>
+                <div id="lesson-len-wrap" class="m3-select-box lesson-select-box lesson-length-select">
+                    <select id="lesson-len" aria-labelledby="lesson-len-label">
                         <option value="1">1 znak (bardzo łatwy)</option>
                         <option value="2">2 znaki</option>
                         <option value="3">3 znaki</option>
@@ -391,19 +427,21 @@
                         <option value="8">8 znaków</option>
                         <option value="10">10 znaków</option>
                     </select>
-                </label>
+                    <label id="lesson-len-label" for="lesson-len">Długość</label>
 
-                <label id="callsign-suffix-wrap" style="display:none;">Dodaj:
-                    <select id="callsign-suffix">
+                </div>
+                <div id="callsign-suffix-wrap" class="m3-select-box lesson-select-box lesson-suffix-select"
+                    style="display:none;">
+                    <select id="callsign-suffix" aria-labelledby="callsign-suffix-label">
                         <option value="none">NIc</option>
                         <option value="random">Losowo: /P, /QRP, /MM</option>
                         <option value="question">Znak zapytania</option>
                     </select>
-                </label>
-
-                <div id="koch-controls" class="row" style="display:none; flex-wrap:nowrap;">
-                    <label>Lekcja:
-                        <select id="koch-stage">
+                    <label id="callsign-suffix-label" for="callsign-suffix">Dodaj</label>
+                </div>
+                <div id="koch-controls" class="row lesson-koch-controls" style="display:none; flex-wrap:nowrap;">
+                    <div class="m3-select-box koch-select-box koch-stage-select">
+                        <select id="koch-stage" aria-labelledby="koch-stage-label">
                             <option value="0">1: K M</option>
                             <option value="1">2: R S</option>
                             <option value="2">3: U A</option>
@@ -425,13 +463,19 @@
                             <option value="18">19: X =</option>
                             <option value="19">20: / &lt;SK&gt;</option>
                         </select>
-                    </label>
-
-                    <select id="koch-scope">
-                        <option value="only">Tylko nowe</option>
-                        <option value="cumul">Wszystkie</option>
-                    </select>
+                        <label id="koch-stage-label" for="koch-stage">Lekcja</label>
+                    </div>
+                    <div class="m3-select-box koch-select-box koch-scope-select">
+                        <select id="koch-scope" aria-labelledby="koch-scope-label">
+                            <option value="only">Tylko nowe</option>
+                            <option value="cumul">Wszystkie</option>
+                        </select>
+                        <label id="koch-scope-label" for="koch-scope">Zakres</label>
+                    </div>
                 </div>
+            </div>
+
+            <div class="row lesson-extra-settings">
 
                 <div id="file-controls" class="row" style="display:none; flex-wrap:nowrap;">
                     <button type="button" id="file-upload-btn" class="nav-btn">📂 Wczytaj plik</button>
@@ -450,13 +494,13 @@
 
         <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
 
-            <button id="toggle-auto-btn" class="nav-btn">🎧 Auto-QSO</button>
-            <button id="receive-start-btn" type="button" class="force-btn" style="display:none;">▶ Start</button>
-            <button id="lesson-next-btn" class="force-btn">Następny</button>
-            <button id="lesson-play-btn" class="nav-btn">🔊 Odsłuchaj</button>
-            <button id="lesson-reset-btn">Powtórz</button>
-            <button id="stats-reset-btn">🔄 Zeruj liczniki</button>
-            <button id="fullscreen-btn" class="nav-btn">Tryb ⛶</button>
+            <button id="toggle-auto-btn" class="m3-btn m3-btn-outlined nav-btn">Auto-QSO</button>
+            <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn" style="display:none;">Start</button>
+            <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
+            <button id="lesson-play-btn" class="m3-btn m3-btn-outlined nav-btn">Odsłuchaj</button>
+            <button id="lesson-reset-btn" class="m3-btn m3-btn-outlined">Powtórz</button>
+            <button id="stats-reset-btn" class="m3-btn m3-btn-outlined m3-btn-destructive">Zeruj liczniki</button>
+            <button id="fullscreen-btn" class="m3-btn m3-btn-outlined nav-btn">Pełny ekran</button>
         </div>
 
         <div class="lesson-box" id="lesson-box">
@@ -492,7 +536,7 @@
     <div id="receive-countdown-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box receive-countdown-box" role="dialog" aria-modal="true"
             aria-labelledby="receive-countdown-title" aria-live="assertive">
-            <div class="confirm-icon">🎧</div>
+            <div class="confirm-icon" aria-hidden="true">♪</div>
             <h2 class="confirm-title" id="receive-countdown-title">Przygotuj się do odbioru</h2>
             <p class="confirm-msg" id="receive-countdown-value">Odsłuch za 5</p>
         </div>
@@ -500,41 +544,55 @@
 
     <!-- 🔧 Modal Auto-QSO -->
     <div id="auto-modal" class="confirm-overlay" aria-hidden="true">
-        <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="auto-title"
-            style="max-width:440px; text-align:left;">
-            <div class="confirm-icon" style="text-align:center;">🎧</div>
-            <h2 class="confirm-title" id="auto-title" style="text-align:center;">Tryb Auto-QSO</h2>
-            <p class="confirm-msg" id="auto-msg" style="text-align:center;">
+        <div class="confirm-box auto-modal-box" role="dialog" aria-modal="true" aria-labelledby="auto-title"
+            aria-describedby="auto-msg">
+            <div class="confirm-icon" aria-hidden="true">♪</div>
+            <h2 class="confirm-title" id="auto-title">Tryb Auto-QSO</h2>
+            <p class="confirm-msg" id="auto-msg">
                 System nadaje wzór. Nadaj dokładnie to, co usłyszysz. Po poprawnym nadaniu przejdzie do kolejnego
                 zadania.
             </p>
 
-            <label style="display:flex; align-items:center; gap:.6rem; margin:.6rem 0;">
+            <label class="auto-option">
                 <input type="checkbox" id="auto-repeat-on-error" checked>
                 Powtarzaj ten sam wyraz po błędzie
             </label>
 
-            <label style="display:flex; align-items:center; gap:.6rem; margin:.6rem 0;">
+            <label class="auto-option">
                 <input type="checkbox" id="auto-show-text">
                 Pokazuj tekst wyrazu (domyślnie ukryty — słuchaj!)
             </label>
 
-            <label style="display:flex; align-items:center; gap:.6rem; margin:.6rem 0;">
+            <label class="auto-option">
                 <input type="checkbox" id="auto-play-first" checked>
                 Nadaj wzór od razu po starcie
             </label>
 
-            <div class="confirm-actions" style="margin-top:1rem;">
+            <div class="confirm-actions auto-modal-actions">
                 <button type="button" class="confirm-btn cancel" id="auto-cancel">Anuluj</button>
-                <button type="button" class="confirm-btn ok safe" id="auto-start">▶ Start</button>
+                <button type="button" class="confirm-btn ok safe" id="auto-start">Start</button>
             </div>
         </div>
     </div>
 
-    <script src="morse.js?v=6"></script>
-    <script src="lessons.js?v=32"></script>
+    <div id="ios-install-modal" class="confirm-overlay" aria-hidden="true">
+        <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="ios-install-title"
+            aria-describedby="ios-install-msg">
+            <div class="confirm-icon" aria-hidden="true">↗</div>
+            <h2 class="confirm-title" id="ios-install-title">Dodaj aplikację</h2>
+            <p class="confirm-msg" id="ios-install-msg">Na iPhonie lub iPadzie:
+1. Naciśnij Udostępnij.
+2. Wybierz „Do ekranu początkowego”.</p>
+            <div class="confirm-actions">
+                <button type="button" class="confirm-btn ok safe" id="ios-install-close">Rozumiem</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="morse.js?v=9"></script>
+    <script src="lessons.js?v=43"></script>
     <script src="midi.js?v=9"></script>
-    <script src="app.js?v=17"></script>
+    <script src="app.js?v=21"></script>
 </body>
 
 </html>
