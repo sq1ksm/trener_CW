@@ -27,6 +27,17 @@ function updateTiming() {
     threshInfo.textContent = `dit: ${ditMs} ms | kreska ≥ ${Math.round(ditMs * 2.0)} ms | zatwierdzenie litery najpóźniej po ${charMs} ms | limit pauzy: ${maxMs} ms`;
 }
 
+function updateQuickWpmBadge() {
+    const txPlaybackWpm = Number(playbackWpmSlider.value);
+    const parisUnits = 31 + 4 * playbackLetterGapMult + playbackWordGapMult;
+    const effectiveRxWpm = Math.round(txPlaybackWpm * 50 / parisUnits);
+    const rxWpmLabel = effectiveRxWpm === txPlaybackWpm
+        ? `RX-${txPlaybackWpm} WPM`
+        : `RX-${txPlaybackWpm}/${effectiveRxWpm} WPM`;
+    quickWpmBadge.textContent = `TX-${txPlaybackWpm}, ${rxWpmLabel}`;
+    quickWpmBadge.title = "TX: tempo nadawania. RX: tempo znaków / efektywne tempo wg standardu PARIS z uwzględnieniem przerw.";
+}
+
 charGapSlider.addEventListener("input", () => {
     charGapMult = Number(charGapSlider.value);
     charGapOut.textContent = `${charGapMult.toFixed(1)}x dit`;
@@ -61,13 +72,14 @@ maxGapSlider.addEventListener("input", () => {
 });
 
 function sendDongleWpm(wpm) {
-    txWpm = wpm; wpmOut.textContent = `${wpm} WPM`; quickWpmBadge.textContent = `${wpm} WPM`;
+    txWpm = wpm; wpmOut.textContent = `${wpm} WPM`;
     if (syncCheck.checked) {
         rxWpm = wpm; rxWpmSlider.value = wpm; rxWpmOut.textContent = `${wpm} WPM`;
     }
     if (syncPlaybackCheck.checked) {
         playbackWpmSlider.value = wpm; playbackWpmOut.textContent = `${wpm} WPM`;
     }
+    updateQuickWpmBadge();
     updateTiming();
     if (currentOut) {
         const txDit = Math.round(1200 / wpm);
@@ -78,6 +90,10 @@ function sendDongleWpm(wpm) {
 }
 
 wpmSlider.addEventListener("input", () => sendDongleWpm(Number(wpmSlider.value)));
+playbackWpmSlider.addEventListener("input", updateQuickWpmBadge);
+playbackLetterGapSlider.addEventListener("input", updateQuickWpmBadge);
+playbackWordGapSlider.addEventListener("input", updateQuickWpmBadge);
+playbackCustomGapsEnabledCheck.addEventListener("change", updateQuickWpmBadge);
 syncCheck.addEventListener("change", () => {
     updateWpmSyncControls();
     saveSettings();
@@ -100,6 +116,7 @@ function updatePlaybackWpmSyncControls() {
     if (syncPlaybackCheck.checked) {
         playbackWpmSlider.value = txWpm; playbackWpmOut.textContent = `${txWpm} WPM`;
     }
+    updateQuickWpmBadge();
 }
 rxWpmSlider.addEventListener("input", () => { rxWpm = Number(rxWpmSlider.value); rxWpmOut.textContent = `${rxWpm} WPM`; updateTiming(); });
 

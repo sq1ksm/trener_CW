@@ -4,6 +4,10 @@ const myQthInput = document.getElementById("my-qth-input");
 const myLocatorInput = document.getElementById("my-locator-input");
 
 const lessonType = document.getElementById("lesson-type"), lessonLen = document.getElementById("lesson-len"), lessonLenWrap = document.getElementById("lesson-len-wrap");
+const shortcutsCategory = document.getElementById("shortcuts-category");
+const shortcutsFrequency = document.getElementById("shortcuts-frequency");
+const shortcutsCategoryWrap = document.getElementById("shortcuts-category-wrap");
+const shortcutsFrequencyWrap = document.getElementById("shortcuts-frequency-wrap");
 const lessonDirection = document.getElementById("lesson-direction");
 const receiveStartBtn = document.getElementById("receive-start-btn");
 const receiveAnswerRow = document.getElementById("receive-answer-row");
@@ -30,16 +34,43 @@ const kochScope = document.getElementById("koch-scope");
 let targetWord = "SQ1KSM", typedWord = "", passedCount = 0, errorCount = 0, currentWordErrorCount = 0, isPlayingDemo = false, demoAbort = false;
 let qsoScrollAnimationFrame = null, qsoScrollTarget = 0;
 const CALLSIGN_SUFFIXES = new Array("P", "QRP", "MM");
+const SHORTCUT_CODE_SETS = {
+    common: {
+        q: new Array("QRG", "QRM", "QRN", "QRO", "QRP", "QRQ", "QRS", "QRT", "QRV", "QRZ", "QSB", "QSK", "QSL", "QSO", "QSX", "QSY", "QTH", "QTR"),
+        letters: new Array("CQ", "DE", "K", "<KN>", "BK", "<SK>", "<AR>", "AS", "BT", "OM", "YL", "XYL", "HAM", "DX", "FB", "TNX", "TU", "PSE", "AGN", "R", "WX", "FER", "ES", "HW", "GM", "GE", "GN")
+    },
+    rare: {
+        q: new Array("QRA", "QRB", "QRK", "QRL", "QRU", "QRX", "QSA", "QSD", "QSP", "QSU", "QSV", "QSZ", "QTC", "QTF"),
+        letters: new Array("SWL", "OP", "NR", "MSG", "NIL", "DR", "UR", "SIG", "ANT", "RIG", "VY", "CU", "CPY", "TEST", "NAB", "ABT")
+    }
+};
 const skipAfterThreeErrorsCheck = document.getElementById("skip-after-three-errors-check");
 const skipAfterErrorsSlider = document.getElementById("skip-after-errors-slider");
 let customWords = new Array(), customWordIdx = 0;
 let receiveChecked = false, receivePlaybackDone = false, receiveStarted = false;
 let receiveTextRevealed = false, receiveRevealTimer = null;
-let receiveCountdownShown = false, receiveCountdownPromise = null;
+let receiveCountdownShown = false, receiveCountdownPromise = null, receiveCountdownGeneration = 0;
+let receiveNextWordTimer = null;
 
 function clearReceiveRevealTimer() {
     if (receiveRevealTimer !== null) clearTimeout(receiveRevealTimer);
     receiveRevealTimer = null;
+}
+
+function closeReceiveCountdown() {
+    const overlay = document.getElementById("receive-countdown-modal");
+    if (!overlay) return;
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+}
+
+function cancelReceiveCountdown(resetShown = false) {
+    if (receiveCountdownPromise) {
+        receiveCountdownGeneration++;
+        receiveCountdownPromise = null;
+    }
+    closeReceiveCountdown();
+    if (resetShown) receiveCountdownShown = false;
 }
 
 function resetQsoScroll() {
@@ -182,6 +213,34 @@ function tokenizeWord(str) {
     return tokens;
 }
 
+async function playMorseText(text, shouldAbort) {
+    const dit = Math.round(1200 / Number(playbackWpmSlider.value));
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const tokens = tokenizeWord(text);
+
+    for (let i = 0; i < tokens.length; i++) {
+        if (shouldAbort()) { toneOff(); return false; }
+        const ch = tokens[i];
+        if (ch === " ") continue;
+        const code = REV_MORSE[ch];
+        if (!code) continue;
+
+        for (let j = 0; j < code.length; j++) {
+            if (shouldAbort()) { toneOff(); return false; }
+            toneOn();
+            await sleep(code[j] === "-" ? dit * 3 : dit);
+            toneOff();
+            if (j < code.length - 1) await sleep(dit);
+        }
+
+        if (i < tokens.length - 1) {
+            const gap = tokens[i + 1] === " " ? playbackWordGapMult : playbackLetterGapMult;
+            await sleep(dit * gap);
+        }
+    }
+    return !shouldAbort();
+}
+
 function splitLongPhrase(phrase, maxLen = 20) {
     if (phrase.length <= maxLen) return new Array(phrase);
     const words = phrase.split(" ");
@@ -214,9 +273,15 @@ function parseCustomFile(text, convertPl, removePunct) {
 
 function updateLessonControlsUI() {
     const mode = lessonType.value;
-    const isFile = mode === "file", isQso = mode === "qso", isKoch = mode === "koch", isFree = mode === "free", isCallsign = mode === "callsign";
+    const isFile = mode === "file", isQso = mode === "qso", isKoch = mode === "koch", isFree = mode === "free", isCallsign = mode === "callsign", isShortcuts = mode === "shortcuts";
     const isReceive = lessonDirection && lessonDirection.value === "receive";
-    if (receiveStartBtn) receiveStartBtn.style.display = isReceive && !receiveStarted ? "inline-flex" : "none";
+    if (receiveStartBtn) {
+        const receiveActive = isReceive && receiveStarted;
+        receiveStartBtn.style.display = isReceive ? "inline-flex" : "none";
+        receiveStartBtn.textContent = receiveActive ? "Stop" : "Start";
+        receiveStartBtn.setAttribute("aria-pressed", String(receiveActive));
+        receiveStartBtn.classList.toggle("m3-btn-destructive", receiveActive);
+    }
 
     if (lessonLen) {
         const prevVal = lessonLen.value;
@@ -230,8 +295,10 @@ function updateLessonControlsUI() {
         lessonLen.value = lengths.includes(Number(prevVal)) ? prevVal : (isCallsign ? "6" : "3");
     }
 
-    lessonLenWrap.style.display = (isFile || isQso || isFree) ? "none" : "flex";
+    lessonLenWrap.style.display = (isFile || isQso || isFree || isShortcuts) ? "none" : "flex";
     if (callsignSuffixWrap) callsignSuffixWrap.style.display = isCallsign ? "flex" : "none";
+    shortcutsCategoryWrap.style.display = isShortcuts ? "flex" : "none";
+    shortcutsFrequencyWrap.style.display = isShortcuts ? "flex" : "none";
     fileControls.style.display = isFile ? "flex" : "none";
     if (kochControls) kochControls.style.display = isKoch ? "flex" : "none";
     if (receiveAnswerRow) receiveAnswerRow.style.display = isReceive ? "flex" : "none";
@@ -243,6 +310,15 @@ function updateLessonControlsUI() {
     if (isFree) lessonLegend.textContent = "Swobodne nadawanie — dekoder CW na żywo";
     else if (isFile) lessonLegend.textContent = "Lekcja telegrafii — własna lista z pliku";
     else if (isQso) lessonLegend.textContent = `Lekcja telegrafii — krótkie łączności QSO (${getMyCall()})`;
+    else if (isShortcuts) {
+        const categoryLabel = { q: "Kody Q", letters: "Kody literowe", mixed: "Mieszane" }[shortcutsCategory.value];
+        const frequencyLabel = {
+            common: "używane często",
+            rare: "używane rzadko",
+            all: "wszystkie"
+        }[shortcutsFrequency.value] || "używane często";
+        lessonLegend.textContent = `Skróty — ${categoryLabel}; ${frequencyLabel}.`;
+    }
     else if (isKoch) {
         const idx = Number(kochStage ? kochStage.value : 0) || 0;
         const pool = (kochScope && kochScope.value === "cumul")
@@ -406,6 +482,17 @@ function generateLessonWord() {
     }
     if (mode === "koch") return generateKochWord(len);
     if (mode === "qso") return generateQsoPhrase();
+    if (mode === "shortcuts") {
+        const set = shortcutsFrequency.value === "all"
+            ? {
+                q: [...SHORTCUT_CODE_SETS.common.q, ...SHORTCUT_CODE_SETS.rare.q],
+                letters: [...SHORTCUT_CODE_SETS.common.letters, ...SHORTCUT_CODE_SETS.rare.letters]
+            }
+            : (SHORTCUT_CODE_SETS[shortcutsFrequency.value] || SHORTCUT_CODE_SETS.common);
+        if (shortcutsCategory.value === "q") return randItem(set.q);
+        if (shortcutsCategory.value === "letters") return randItem(set.letters);
+        return randItem([...set.q, ...set.letters]);
+    }
     if (mode === "callsign") {
         const callsign = generateCallsign(len);
         if (callsignSuffix && callsignSuffix.value === "question") return `${callsign}?`;
@@ -430,7 +517,7 @@ function fmtChar(ch) { return ch === "0" ? "Ø" : ch; }
 function renderLesson() {
     if (lessonDirection && lessonDirection.value === "receive") {
         resetQsoScroll();
-        lessonGridEl.classList.remove("qso-mode", "spaced-word-mode", "long-word", "scrolling-qso");
+        lessonGridEl.classList.remove("qso-mode", "spaced-word-mode", "long-word", "scrolling-qso", "compact-word");
         lessonGridEl.classList.add("receive-mode");
         lessonGridEl.style.removeProperty("--cols");
         lessonGridEl.innerHTML = "";
@@ -455,7 +542,7 @@ function renderLesson() {
     if (lessonType.value === "free") {
         resetQsoScroll();
         lessonGridEl.classList.remove("receive-mode");
-        lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso");
+        lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso", "compact-word");
         lessonGridEl.classList.add("qso-mode");
         lessonGridEl.style.removeProperty("--cols");
         lessonGridEl.innerHTML = "";
@@ -481,7 +568,7 @@ function renderLesson() {
     const hasSpaces = targetTokens.includes(" ");
     const isScrollingQso = lessonType.value === "qso";
     if (!isScrollingQso || typedTokens.length === 0) resetQsoScroll();
-    lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso");
+    lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso", "compact-word");
     lessonGridEl.innerHTML = "";
 
     if (hasSpaces) {
@@ -537,6 +624,7 @@ function renderLesson() {
     } else {
         lessonGridEl.classList.remove("qso-mode");
         lessonGridEl.style.setProperty("--cols", Math.max(1, targetTokens.length));
+        lessonGridEl.classList.toggle("compact-word", targetTokens.length <= 6);
         lessonGridEl.classList.toggle("long-word", targetTokens.length > 6);
         for (let i = 0; i < targetTokens.length; i++) {
             const top = document.createElement("div"); top.className = "cell-target";
@@ -576,7 +664,9 @@ function confirmReceiveAnswer(correct) {
         lessonMsgEl.style.color = "#ff5252";
     }
     renderLesson();
-    setTimeout(() => {
+    if (receiveNextWordTimer !== null) clearTimeout(receiveNextWordTimer);
+    receiveNextWordTimer = setTimeout(() => {
+        receiveNextWordTimer = null;
         if (lessonDirection && lessonDirection.value === "receive") nextLessonWord();
     }, 900);
 }
@@ -609,7 +699,38 @@ function stopDemoWord() {
     }
 }
 
+function stopReceiveSession() {
+    receiveStarted = false;
+    cancelReceiveCountdown(true);
+    clearReceiveRevealTimer();
+    stopDemoWord();
+    if (!receiveChecked) {
+        receivePlaybackDone = false;
+        receiveTextRevealed = false;
+        if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
+    }
+    updateLessonControlsUI();
+    renderLesson();
+}
+
+function startReceiveSession() {
+    if (receiveNextWordTimer !== null) {
+        clearTimeout(receiveNextWordTimer);
+        receiveNextWordTimer = null;
+    }
+    if (receiveChecked) nextLessonWord(true, false);
+    receiveStarted = true;
+    updateLessonControlsUI();
+    initAudio();
+    playDemoWord();
+}
+
 function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true) {
+    if (receiveNextWordTimer !== null) {
+        clearTimeout(receiveNextWordTimer);
+        receiveNextWordTimer = null;
+    }
+    if (receiveCountdownPromise) cancelReceiveCountdown();
     clearReceiveRevealTimer();
     stopDemoWord(); clearTimeout(lessonGapTimer);
     clearTimeout(autoQsoErrorTimer);
@@ -624,9 +745,9 @@ function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true
     if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
     updateLessonControlsUI();
     renderLesson();
-    if (autoStartReceive && lessonDirection && lessonDirection.value === "receive") {
+    if (autoStartReceive && receiveStarted && lessonDirection && lessonDirection.value === "receive") {
         setTimeout(() => {
-            if (!receiveChecked && targetWord) playDemoWord();
+            if (receiveStarted && !receiveChecked && targetWord) playDemoWord();
         }, 350);
     }
     // 🔧 AUTO-QSO: po nowym wyrazie nadaj wzór
@@ -761,23 +882,29 @@ async function playDemoWord() {
         if (receiveCountdownPromise) return;
         demoAbort = false;
         receiveCountdownShown = true;
-        receiveCountdownPromise = (async () => {
+        const countdownGeneration = ++receiveCountdownGeneration;
+        const countdownPromise = (async () => {
             const overlay = document.getElementById("receive-countdown-modal");
             const countdownValue = document.getElementById("receive-countdown-value");
             if (overlay && countdownValue) {
                 overlay.classList.add("open");
                 overlay.setAttribute("aria-hidden", "false");
-                for (let seconds = 5; seconds > 0; seconds--) {
-                    countdownValue.textContent = `Odsłuch za ${seconds}`;
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                try {
+                    for (let seconds = 5; seconds > 0; seconds--) {
+                        if (demoAbort || countdownGeneration !== receiveCountdownGeneration) break;
+                        countdownValue.textContent = `Odsłuch za ${seconds}`;
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                    }
+                } finally {
+                    if (countdownGeneration === receiveCountdownGeneration) closeReceiveCountdown();
                 }
-                overlay.classList.remove("open");
-                overlay.setAttribute("aria-hidden", "true");
             }
         })();
-        await receiveCountdownPromise;
-        receiveCountdownPromise = null;
-        if (lessonDirection.value !== "receive" || demoAbort) return;
+        receiveCountdownPromise = countdownPromise;
+        await countdownPromise;
+        if (receiveCountdownPromise === countdownPromise) receiveCountdownPromise = null;
+        if (lessonDirection.value !== "receive" || demoAbort ||
+            countdownGeneration !== receiveCountdownGeneration) return;
     }
 
     const isReceiveMode = lessonDirection && lessonDirection.value === "receive";
@@ -795,24 +922,8 @@ async function playDemoWord() {
         playDemoBtn.textContent = "Zatrzymaj";
         playDemoBtn.classList.remove("nav-btn"); playDemoBtn.classList.add("danger-btn");
     }
-    const d = Math.round(1200 / Number(playbackWpmSlider.value));
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    for (const ch of tokenizeWord(textToPlay)) {
-        if (demoAbort) break;
-        if (ch === " ") { await sleep(d * 4); continue; }
-        const code = REV_MORSE[ch];
-        if (!code) continue;
-        for (const sym of code) {
-            if (demoAbort) break;
-            toneOn(); await sleep(sym === "-" ? d * 3 : d); toneOff();
-            if (demoAbort) break;
-            await sleep(d);
-        }
-        if (demoAbort) break;
-        await sleep(d * 2);
-    }
+    await playMorseText(textToPlay, () => demoAbort);
     if (!demoAbort && isReceiveMode) {
-        receiveStarted = true;
         const revealDelayMs = Number(receiveRevealDelaySlider.value) * 1000;
         receivePlaybackDone = revealDelayMs === 0;
         receiveTextRevealed = revealDelayMs === 0;
@@ -902,24 +1013,8 @@ async function autoQsoTxAndWait() {
     if (typeof stopDemoWord === "function") stopDemoWord();
     await new Promise(r => setTimeout(r, 200));
 
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const d = Math.round(1200 / Number(playbackWpmSlider.value));
     initAudio();
-
-    for (const ch of tokenizeWord(targetWord)) {
-        if (!autoQsoActive) { toneOff(); return; }
-        if (ch === " ") { await sleep(d * 4); continue; }
-        const code = REV_MORSE[ch];
-        if (!code) continue;
-        for (const sym of code) {
-            if (!autoQsoActive) { toneOff(); return; }
-            toneOn();
-            await sleep(sym === "-" ? d * 3 : d);
-            toneOff();
-            await sleep(d);
-        }
-        await sleep(d * 2);
-    }
+    await playMorseText(targetWord, () => !autoQsoActive);
 
     if (!autoQsoActive) return;
 
@@ -1063,24 +1158,32 @@ if (statsResetBtn) {
     });
 }
 
-lessonType.addEventListener("change", () => { updateLessonControlsUI(); syncFreeModeButtons(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
+lessonType.addEventListener("change", () => { updateLessonControlsUI(); syncFreeModeButtons(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
 if (lessonDirection) lessonDirection.addEventListener("change", () => {
     receiveStarted = false;
+    cancelReceiveCountdown(true);
     updateLessonControlsUI();
     syncFreeModeButtons();
     lessonMsgEl.textContent = "";
     nextLessonWord(true, false);
 });
-lessonLen.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
-if (callsignSuffix) callsignSuffix.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
-fileOrder.addEventListener("change", () => { customWordIdx = 0; lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
-if (kochStage) kochStage.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
-if (kochScope) kochScope.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true, false); });
+lessonLen.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
+for (const selector of [shortcutsCategory, shortcutsFrequency]) {
+    selector.addEventListener("change", () => {
+        updateLessonControlsUI();
+        lessonMsgEl.textContent = "";
+        nextLessonWord(true);
+    });
+}
+if (callsignSuffix) callsignSuffix.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
+fileOrder.addEventListener("change", () => { customWordIdx = 0; lessonMsgEl.textContent = ""; nextLessonWord(true); });
+if (kochStage) kochStage.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
+if (kochScope) kochScope.addEventListener("change", () => { updateLessonControlsUI(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
 document.getElementById("lesson-next-btn").addEventListener("click", () => { lessonMsgEl.textContent = ""; nextLessonWord(true); });
 
 document.getElementById("lesson-reset-btn").addEventListener("click", async () => {
     if (lessonDirection && lessonDirection.value === "receive") {
-        receiveCountdownShown = false;
+        cancelReceiveCountdown(true);
         clearReceiveRevealTimer();
         stopDemoWord(); clearTimeout(lessonGapTimer);
         lessonMsgEl.style.color = "";
@@ -1090,7 +1193,7 @@ document.getElementById("lesson-reset-btn").addEventListener("click", async () =
         receiveTextRevealed = false;
         if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
         renderLesson();
-        setTimeout(() => playDemoWord(), 350);
+        if (receiveStarted) setTimeout(() => playDemoWord(), 350);
         return;
     }
 
@@ -1120,17 +1223,14 @@ document.getElementById("lesson-reset-btn").addEventListener("click", async () =
     receivePlaybackDone = false;
     if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
     renderLesson();
-    if (lessonDirection && lessonDirection.value === "receive") setTimeout(() => playDemoWord(), 350);
+    if (lessonDirection && lessonDirection.value === "receive" && receiveStarted) setTimeout(() => playDemoWord(), 350);
 });
 
 if (playDemoBtn) playDemoBtn.addEventListener("click", playDemoWord);
 if (receiveStartBtn) receiveStartBtn.addEventListener("click", () => {
     if (!lessonDirection || lessonDirection.value !== "receive") return;
-    receiveStarted = true;
-    updateLessonControlsUI();
-    initAudio();
-    if (typeof enterFocusMode === "function") enterFocusMode();
-    playDemoWord();
+    if (receiveStarted) stopReceiveSession();
+    else startReceiveSession();
 });
 if (receiveGoodBtn) receiveGoodBtn.addEventListener("click", () => confirmReceiveAnswer(true));
 if (receiveBadBtn) receiveBadBtn.addEventListener("click", () => confirmReceiveAnswer(false));

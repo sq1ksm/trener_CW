@@ -5,6 +5,9 @@ function saveSettings() {
         myCall: getMyCall(),
         wpm: wpmSlider.value,
         playbackWpm: playbackWpmSlider.value,
+        playbackLetterGap: playbackLetterGapSlider.value,
+        playbackWordGap: playbackWordGapSlider.value,
+        playbackCustomGapsEnabled: playbackCustomGapsEnabledCheck.checked,
         rxWpm: rxWpmSlider.value,
         syncDecoder: syncCheck.checked,
         syncPlayback: syncPlaybackCheck.checked,
@@ -20,6 +23,8 @@ function saveSettings() {
         receiveRevealDelay: receiveRevealDelaySlider.value,
         prog: activeBtn ? activeBtn.dataset.prog : "7",
         lessonType: lessonType.value,
+        shortcutsCategory: shortcutsCategory.value,
+        shortcutsFrequency: shortcutsFrequency.value,
         lessonLen: lessonLen.value,
         callsignSuffix: callsignSuffix ? callsignSuffix.value : "none",
         fileOrder: fileOrder.value,
@@ -58,6 +63,16 @@ function loadSettings() {
                     playbackWpmOut.textContent = `${playbackWpmSlider.value} WPM`;
                 }
             }
+            if (p.playbackLetterGap !== undefined) playbackLetterGapSlider.value = p.playbackLetterGap;
+            if (p.playbackWordGap !== undefined) playbackWordGapSlider.value = p.playbackWordGap;
+            if (typeof p.playbackCustomGapsEnabled === "boolean") {
+                playbackCustomGapsEnabledCheck.checked = p.playbackCustomGapsEnabled;
+            } else if (typeof p.playbackLetterGapEnabled === "boolean" || typeof p.playbackWordGapEnabled === "boolean") {
+                playbackCustomGapsEnabledCheck.checked = Boolean(p.playbackLetterGapEnabled || p.playbackWordGapEnabled);
+            } else {
+                playbackCustomGapsEnabledCheck.checked = Number(p.playbackLetterGap || 3) !== 3
+                    || Number(p.playbackWordGap || 7) !== 7;
+            }
             if (p.vol) { volSlider.value = p.vol; volume = Number(p.vol) / 100; volOut.textContent = `${p.vol}%`; }
             if (p.freq) { freqSlider.value = p.freq; toneFreq = Number(p.freq); freqOut.textContent = `${p.freq} Hz`; }
             if (p.charGap) { charGapSlider.value = p.charGap; charGapMult = Number(p.charGap); charGapOut.textContent = `${charGapMult.toFixed(1)}x dit`; }
@@ -72,6 +87,8 @@ function loadSettings() {
                 receiveRevealDelayOut.textContent = `${receiveRevealDelaySlider.value} s`;
             }
             if (p.lessonLen) lessonLen.value = p.lessonLen;
+            if (["q", "letters", "mixed"].includes(p.shortcutsCategory)) shortcutsCategory.value = p.shortcutsCategory;
+            if (["common", "rare", "all"].includes(p.shortcutsFrequency)) shortcutsFrequency.value = p.shortcutsFrequency;
             const callsignSuffix = document.getElementById("callsign-suffix");
             if (p.callsignSuffix && callsignSuffix) callsignSuffix.value = p.callsignSuffix;
             if (p.fileOrder) fileOrder.value = p.fileOrder;
@@ -93,6 +110,7 @@ function loadSettings() {
     if (freqSlider) freqSlider.dispatchEvent(new Event('input'));
     if (charGapSlider) charGapSlider.dispatchEvent(new Event('input'));
     if (maxGapSlider) maxGapSlider.dispatchEvent(new Event('input'));
+    updatePlaybackGapControls();
 
     updateTiming();
 }
@@ -108,8 +126,8 @@ if (myCallInput) {
     });
 }
 
-[wpmSlider, playbackWpmSlider, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, charGapSlider, maxGapSlider, strictGapCheck,
-    softErrorCheck, skipAfterThreeErrorsCheck, skipAfterErrorsSlider, soundFeedbackCheck, lessonType, lessonLen, document.getElementById("callsign-suffix"), fileOrder, kochStage, kochScope,
+[wpmSlider, playbackWpmSlider, playbackLetterGapSlider, playbackWordGapSlider, playbackCustomGapsEnabledCheck, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, charGapSlider, maxGapSlider, strictGapCheck,
+    softErrorCheck, skipAfterThreeErrorsCheck, skipAfterErrorsSlider, soundFeedbackCheck, lessonType, shortcutsCategory, shortcutsFrequency, lessonLen, document.getElementById("callsign-suffix"), fileOrder, kochStage, kochScope,
     noteDitEl, noteDahEl, anyNoteEl].forEach(el => {
         if (el) el.addEventListener("change", saveSettings);
     });
@@ -152,7 +170,7 @@ if (anyNoteEl) {
 
 updateLessonControlsUI();
 
-nextLessonWord();
+nextLessonWord(true, false);
 
 inSel.addEventListener("change", bindPorts);
 outSel.addEventListener("change", bindPorts);
@@ -227,16 +245,20 @@ function enterFocusMode() {
     });
 }
 
+function exitFocusMode() {
+    setFocusMode(false);
+    if (document.fullscreenElement) {
+        document.exitFullscreen().catch(error => reportFullscreenError(error));
+    }
+}
+
 if (fsBtn) {
     fsBtn.addEventListener("click", () => {
         const entering = !document.body.classList.contains("focus-mode");
         if (entering) {
             enterFocusMode();
         } else {
-            setFocusMode(false);
-            if (document.fullscreenElement) {
-                document.exitFullscreen().catch(error => reportFullscreenError(error));
-            }
+            exitFocusMode();
         }
     });
 }

@@ -14,7 +14,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Trener Telegrafii CW by SQ1KSM | v2</title>
-    <link rel="stylesheet" href="style.css?v=46">
+    <link rel="stylesheet" href="style.css?v=47">
 </head>
 
 <body>
@@ -126,7 +126,8 @@
     <div class="topbar">
         <h1>Trener Telegrafii CW <span class="topbar-brand-credit">by SQ1KSM | v2</span></h1>
         <div class="row">
-            <span id="quick-wpm-badge" style="color:#7fd1b9; font-weight:bold; font-size:.95rem;">20 WPM</span>
+            <span id="quick-wpm-badge" title="TX: tempo nadawania; RX: tempo znaków / efektywne tempo z uwzględnieniem przerw."
+                style="color:#7fd1b9; font-weight:bold; font-size:.95rem; white-space:nowrap;">TX-20, RX-20/20 WPM</span>
 
             <div class="topbar-utility-actions">
                 <div class="topbar-action-slot topbar-action-slot-install">
@@ -381,6 +382,22 @@
                     <output id="playback-wpm-out">20 WPM</output>
                 </label>
             </div>
+            <label style="margin-top:.7rem;">
+                <input id="playback-custom-gaps-enabled" type="checkbox">
+                Włącz niestandardowe odstępy odtwarzania
+            </label>
+            <div id="playback-letter-gap-box" style="display:none;">
+                <label class="settings-range-label"><span>Odstęp między literami (odtwarzanie):</span>
+                    <input id="playback-letter-gap-slider" type="range" min="3" max="15" step="1" value="3">
+                    <output id="playback-letter-gap-out">3x dit</output>
+                </label>
+            </div>
+            <div id="playback-word-gap-box" style="display:none;">
+                <label class="settings-range-label"><span>Odstęp między wyrazami (odtwarzanie):</span>
+                    <input id="playback-word-gap-slider" type="range" min="7" max="30" step="1" value="7">
+                    <output id="playback-word-gap-out">7x dit</output>
+                </label>
+            </div>
             <div class="thresholds" id="thresholds-info">dit: 60 ms | litera po 180 ms | limit pauzy: 600 ms</div>
         </fieldset>
 
@@ -398,8 +415,8 @@
                 <div class="m3-select-box lesson-select-box lesson-direction-select">
                     <select id="lesson-direction" aria-labelledby="lesson-direction-label"
                         title="TX = Nadawanie, RX = Odbiór">
-                        <option value="send" title="Nadawanie" selected>TX</option>
-                        <option value="receive" title="Odbiór">RX</option>
+                        <option value="receive" title="Odbiór" selected>RX</option>
+                        <option value="send" title="Nadawanie">TX</option>
                     </select>
                     <label id="lesson-direction-label" for="lesson-direction">Tryb</label>
                 </div>
@@ -409,12 +426,31 @@
                         <option value="letters">Tylko litery</option>
                         <option value="digits">Tylko cyfry</option>
                         <option value="mixed">Losowe znaki</option>
+                        <option value="shortcuts">Skróty</option>
                         <option value="callsign" selected>Znaki wywoławcze</option>
                         <option value="qso">Krótkie łączności</option>
                         <option value="free">Swobodne nadawanie</option>
                         <option value="file">Własny plik</option>
                     </select>
                     <label id="lesson-type-label" for="lesson-type">Lekcje</label>
+                </div>
+                <div id="shortcuts-category-wrap" class="m3-select-box lesson-select-box"
+                    style="display:none;">
+                    <select id="shortcuts-category" aria-labelledby="shortcuts-category-label">
+                        <option value="q">Kody Q</option>
+                        <option value="letters">Kody literowe</option>
+                        <option value="mixed">Mieszane</option>
+                    </select>
+                    <label id="shortcuts-category-label" for="shortcuts-category">Rodzaj skrótów</label>
+                </div>
+                <div id="shortcuts-frequency-wrap" class="m3-select-box lesson-select-box"
+                    style="display:none;">
+                    <select id="shortcuts-frequency" aria-labelledby="shortcuts-frequency-label">
+                        <option value="common">Używane często</option>
+                        <option value="rare">Używane rzadko</option>
+                        <option value="all">Wszystkie</option>
+                    </select>
+                    <label id="shortcuts-frequency-label" for="shortcuts-frequency">Częstość</label>
                 </div>
                 <div id="lesson-len-wrap" class="m3-select-box lesson-select-box lesson-length-select">
                     <select id="lesson-len" aria-labelledby="lesson-len-label">
@@ -495,7 +531,8 @@
         <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
 
             <button id="toggle-auto-btn" class="m3-btn m3-btn-outlined nav-btn">Auto-QSO</button>
-            <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn" style="display:none;">Start</button>
+            <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn"
+                aria-pressed="false" style="display:none;">Start</button>
             <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
             <button id="lesson-play-btn" class="m3-btn m3-btn-outlined nav-btn">Odsłuchaj</button>
             <button id="lesson-reset-btn" class="m3-btn m3-btn-outlined">Powtórz</button>
@@ -589,10 +626,10 @@
         </div>
     </div>
 
-    <script src="morse.js?v=9"></script>
-    <script src="lessons.js?v=44"></script>
-    <script src="midi.js?v=9"></script>
-    <script src="app.js?v=21"></script>
+    <script src="morse.js?v=13"></script>
+    <script src="lessons.js?v=50"></script>
+    <script src="midi.js?v=14"></script>
+    <script src="app.js?v=27"></script>
 </body>
 
 </html>

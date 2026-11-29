@@ -97,11 +97,19 @@ function toneOff() {
 }
 
 let txWpm = 20, rxWpm = 20, ditMs = 60, charGapMult = 3.0, maxGapMult = 10;
+let playbackLetterGapMult = 3, playbackWordGapMult = 7;
 let symbolBuf = "", lessonGapTimer = null;
 
 const wpmSlider = document.getElementById("wpm-slider");
 const playbackWpmSlider = document.getElementById("playback-wpm-slider");
 const playbackWpmOut = document.getElementById("playback-wpm-out");
+const playbackLetterGapSlider = document.getElementById("playback-letter-gap-slider");
+const playbackLetterGapOut = document.getElementById("playback-letter-gap-out");
+const playbackLetterGapBox = document.getElementById("playback-letter-gap-box");
+const playbackWordGapSlider = document.getElementById("playback-word-gap-slider");
+const playbackWordGapOut = document.getElementById("playback-word-gap-out");
+const playbackCustomGapsEnabledCheck = document.getElementById("playback-custom-gaps-enabled");
+const playbackWordGapBox = document.getElementById("playback-word-gap-box");
 const strictGapCheck = document.getElementById("strict-gap-check");
 const softErrorCheck = document.getElementById("soft-error-check");
 const volSlider = document.getElementById("vol-slider"), volOut = document.getElementById("vol-out");
@@ -123,6 +131,28 @@ freqSlider.addEventListener("input", () => {
 playbackWpmSlider.addEventListener("input", () => {
     playbackWpmOut.textContent = `${playbackWpmSlider.value} WPM`;
 });
+
+function updatePlaybackGapControls() {
+    const customGapsEnabled = playbackCustomGapsEnabledCheck.checked;
+    playbackLetterGapBox.style.display = customGapsEnabled ? "block" : "none";
+    playbackWordGapBox.style.display = customGapsEnabled ? "block" : "none";
+    playbackLetterGapMult = customGapsEnabled ? Number(playbackLetterGapSlider.value) : 3;
+    const minimumWordGap = Math.max(7, playbackLetterGapMult);
+    playbackWordGapSlider.min = String(minimumWordGap);
+    if (Number(playbackWordGapSlider.value) < minimumWordGap) {
+        playbackWordGapSlider.value = String(minimumWordGap);
+    }
+    playbackWordGapMult = customGapsEnabled
+        ? Number(playbackWordGapSlider.value)
+        : minimumWordGap;
+    playbackLetterGapOut.textContent = `${playbackLetterGapMult}x dit`;
+    playbackWordGapOut.textContent = `${playbackWordGapMult}x dit`;
+}
+
+playbackLetterGapSlider.addEventListener("input", updatePlaybackGapControls);
+playbackWordGapSlider.addEventListener("input", updatePlaybackGapControls);
+playbackCustomGapsEnabledCheck.addEventListener("change", updatePlaybackGapControls);
+updatePlaybackGapControls();
 
 const soundFeedbackCheck = document.getElementById("sound-feedback-check");
 
