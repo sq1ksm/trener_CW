@@ -479,15 +479,15 @@ function renderLesson() {
     lessonGridEl.classList.remove("receive-mode");
     const targetTokens = tokenizeWord(targetWord), typedTokens = tokenizeWord(typedWord);
     const hasSpaces = targetTokens.includes(" ");
-    const isLongQso = lessonType.value === "qso" && targetTokens.length > 25;
-    if (!isLongQso || typedTokens.length === 0) resetQsoScroll();
+    const isScrollingQso = lessonType.value === "qso";
+    if (!isScrollingQso || typedTokens.length === 0) resetQsoScroll();
     lessonGridEl.classList.remove("spaced-word-mode", "long-word", "scrolling-qso");
     lessonGridEl.innerHTML = "";
 
     if (hasSpaces) {
         lessonGridEl.classList.add("qso-mode");
         lessonGridEl.classList.add("spaced-word-mode");
-        if (isLongQso) lessonGridEl.classList.add("scrolling-qso");
+        if (isScrollingQso) lessonGridEl.classList.add("scrolling-qso");
         lessonGridEl.style.removeProperty("--cols");
         const words = [];
         let wordIndices = [];
@@ -525,7 +525,7 @@ function renderLesson() {
         }
         if (line.childElementCount > 0) {
             lessonGridEl.appendChild(line);
-            if (isLongQso) {
+            if (isScrollingQso) {
                 let activeWordIndex = words.findIndex(indices => typedTokens.length <= indices[indices.length - 1]);
                 if (activeWordIndex < 0) activeWordIndex = words.length - 1;
                 const activeWord = wordRows[activeWordIndex];
