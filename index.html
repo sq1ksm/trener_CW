@@ -398,6 +398,16 @@
                     <output id="playback-word-gap-out">7x dit</output>
                 </label>
             </div>
+            <label style="margin-top:.7rem;">
+                <input id="receive-noise-enabled" type="checkbox">
+                Włącz szum tła podczas odbioru
+            </label>
+            <div id="receive-noise-level-box" style="display:none;">
+                <label class="settings-range-label"><span>Poziom szumu:</span>
+                    <input id="receive-noise-level-slider" type="range" min="0" max="100" step="1" value="25">
+                    <output id="receive-noise-level-out">25%</output>
+                </label>
+            </div>
             <div class="thresholds" id="thresholds-info">dit: 60 ms | litera po 180 ms | limit pauzy: 600 ms</div>
         </fieldset>
 
@@ -627,10 +637,10 @@
         </div>
     </div>
 
-    <script src="morse.js?v=13"></script>
-    <script src="lessons.js?v=54"></script>
+    <script src="morse.js?v=14"></script>
+    <script src="lessons.js?v=56"></script>
     <script src="midi.js?v=14"></script>
-    <script src="app.js?v=27"></script>
+    <script src="app.js?v=28"></script>
 </body>
 
 </html>

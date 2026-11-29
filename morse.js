@@ -41,6 +41,8 @@ const unlockBtn = document.getElementById("unlock-audio-btn");
 const unlockBtnSlot = unlockBtn ? unlockBtn.closest(".topbar-action-slot") : null;
 let audioCtx = null, osc = null, gainNode = null, volume = 0.5, toneFreq = 700, audioUnlocked = false;
 let keepAliveOsc = null, keepAliveGain = null;
+let receiveNoiseBuffer = null, receiveNoiseSource = null, receiveNoiseFilter = null, receiveNoiseGain = null;
+let receiveNoisePlaybackActive = false;
 
 function hideUnlockAudioButton() {
     if (unlockBtn) unlockBtn.style.display = "none";
@@ -110,12 +112,21 @@ const playbackWordGapSlider = document.getElementById("playback-word-gap-slider"
 const playbackWordGapOut = document.getElementById("playback-word-gap-out");
 const playbackCustomGapsEnabledCheck = document.getElementById("playback-custom-gaps-enabled");
 const playbackWordGapBox = document.getElementById("playback-word-gap-box");
+const receiveNoiseEnabledCheck = document.getElementById("receive-noise-enabled");
+const receiveNoiseLevelBox = document.getElementById("receive-noise-level-box");
+const receiveNoiseLevelSlider = document.getElementById("receive-noise-level-slider");
+const receiveNoiseLevelOut = document.getElementById("receive-noise-level-out");
 const strictGapCheck = document.getElementById("strict-gap-check");
 const softErrorCheck = document.getElementById("soft-error-check");
 const volSlider = document.getElementById("vol-slider"), volOut = document.getElementById("vol-out");
 const freqSlider = document.getElementById("freq-slider"), freqOut = document.getElementById("freq-out");
 
-volSlider.addEventListener("input", () => { volume = Number(volSlider.value) / 100; volOut.textContent = `${volSlider.value}%`; initAudio(); });
+volSlider.addEventListener("input", () => {
+    volume = Number(volSlider.value) / 100;
+    volOut.textContent = `${volSlider.value}%`;
+    initAudio();
+    updateReceiveNoiseGain();
+});
 freqSlider.addEventListener("input", () => {
     toneFreq = Number(freqSlider.value);
     freqOut.textContent = `${toneFreq} Hz`;
@@ -131,6 +142,68 @@ freqSlider.addEventListener("input", () => {
 playbackWpmSlider.addEventListener("input", () => {
     playbackWpmOut.textContent = `${playbackWpmSlider.value} WPM`;
 });
+
+function ensureReceiveNoiseNodes() {
+    if (receiveNoiseGain) return;
+    if (!receiveNoiseBuffer) {
+        const bufferLength = audioCtx.sampleRate * 2;
+        receiveNoiseBuffer = audioCtx.createBuffer(1, bufferLength, audioCtx.sampleRate);
+        const samples = receiveNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+
+    receiveNoiseSource = audioCtx.createBufferSource();
+    receiveNoiseSource.buffer = receiveNoiseBuffer;
+    receiveNoiseSource.loop = true;
+    receiveNoiseFilter = audioCtx.createBiquadFilter();
+    receiveNoiseFilter.type = "lowpass";
+    receiveNoiseFilter.frequency.value = 2400;
+    receiveNoiseGain = audioCtx.createGain();
+    receiveNoiseGain.gain.value = 0;
+    receiveNoiseSource.connect(receiveNoiseFilter);
+    receiveNoiseFilter.connect(receiveNoiseGain);
+    receiveNoiseGain.connect(audioCtx.destination);
+    receiveNoiseSource.start();
+}
+
+function updateReceiveNoiseGain() {
+    if (!receiveNoisePlaybackActive || !receiveNoiseEnabledCheck.checked) {
+        if (receiveNoiseGain && audioCtx) {
+            const now = audioCtx.currentTime;
+            receiveNoiseGain.gain.cancelScheduledValues(now);
+            receiveNoiseGain.gain.setTargetAtTime(0, now, 0.02);
+        }
+        return;
+    }
+
+    initAudio();
+    ensureReceiveNoiseNodes();
+    const now = audioCtx.currentTime;
+    receiveNoiseGain.gain.cancelScheduledValues(now);
+    receiveNoiseGain.gain.setTargetAtTime(
+        volume * 0.4 * Number(receiveNoiseLevelSlider.value) / 100,
+        now,
+        0.02
+    );
+}
+
+function setReceiveNoisePlayback(active) {
+    receiveNoisePlaybackActive = active;
+    updateReceiveNoiseGain();
+}
+
+function updateReceiveNoiseControls() {
+    receiveNoiseLevelBox.style.display = receiveNoiseEnabledCheck.checked ? "block" : "none";
+    receiveNoiseLevelOut.textContent = `${receiveNoiseLevelSlider.value}%`;
+    updateReceiveNoiseGain();
+}
+
+receiveNoiseEnabledCheck.addEventListener("change", updateReceiveNoiseControls);
+receiveNoiseLevelSlider.addEventListener("input", () => {
+    receiveNoiseLevelOut.textContent = `${receiveNoiseLevelSlider.value}%`;
+    updateReceiveNoiseGain();
+});
+updateReceiveNoiseControls();
 
 function updatePlaybackGapControls() {
     const customGapsEnabled = playbackCustomGapsEnabledCheck.checked;

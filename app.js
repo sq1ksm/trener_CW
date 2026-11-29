@@ -8,6 +8,8 @@ function saveSettings() {
         playbackLetterGap: playbackLetterGapSlider.value,
         playbackWordGap: playbackWordGapSlider.value,
         playbackCustomGapsEnabled: playbackCustomGapsEnabledCheck.checked,
+        receiveNoiseEnabled: receiveNoiseEnabledCheck.checked,
+        receiveNoiseLevel: receiveNoiseLevelSlider.value,
         rxWpm: rxWpmSlider.value,
         syncDecoder: syncCheck.checked,
         syncPlayback: syncPlaybackCheck.checked,
@@ -65,6 +67,8 @@ function loadSettings() {
             }
             if (p.playbackLetterGap !== undefined) playbackLetterGapSlider.value = p.playbackLetterGap;
             if (p.playbackWordGap !== undefined) playbackWordGapSlider.value = p.playbackWordGap;
+            if (typeof p.receiveNoiseEnabled === "boolean") receiveNoiseEnabledCheck.checked = p.receiveNoiseEnabled;
+            if (p.receiveNoiseLevel !== undefined) receiveNoiseLevelSlider.value = p.receiveNoiseLevel;
             if (typeof p.playbackCustomGapsEnabled === "boolean") {
                 playbackCustomGapsEnabledCheck.checked = p.playbackCustomGapsEnabled;
             } else if (typeof p.playbackLetterGapEnabled === "boolean" || typeof p.playbackWordGapEnabled === "boolean") {
@@ -111,6 +115,7 @@ function loadSettings() {
     if (charGapSlider) charGapSlider.dispatchEvent(new Event('input'));
     if (maxGapSlider) maxGapSlider.dispatchEvent(new Event('input'));
     updatePlaybackGapControls();
+    updateReceiveNoiseControls();
 
     updateTiming();
 }
@@ -126,7 +131,7 @@ if (myCallInput) {
     });
 }
 
-[wpmSlider, playbackWpmSlider, playbackLetterGapSlider, playbackWordGapSlider, playbackCustomGapsEnabledCheck, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, charGapSlider, maxGapSlider, strictGapCheck,
+[wpmSlider, playbackWpmSlider, playbackLetterGapSlider, playbackWordGapSlider, playbackCustomGapsEnabledCheck, receiveNoiseEnabledCheck, receiveNoiseLevelSlider, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, charGapSlider, maxGapSlider, strictGapCheck,
     softErrorCheck, skipAfterThreeErrorsCheck, skipAfterErrorsSlider, soundFeedbackCheck, lessonType, shortcutsCategory, shortcutsFrequency, lessonLen, document.getElementById("callsign-suffix"), fileOrder, kochStage, kochScope,
     noteDitEl, noteDahEl, anyNoteEl].forEach(el => {
         if (el) el.addEventListener("change", saveSettings);

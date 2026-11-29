@@ -720,6 +720,7 @@ function stopDemoWord() {
 
 function stopReceiveSession() {
     receiveStarted = false;
+    if (typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(false);
     cancelReceiveCountdown(true);
     clearReceiveRevealTimer();
     stopDemoWord();
@@ -741,6 +742,7 @@ function startReceiveSession() {
     receiveStarted = true;
     updateLessonControlsUI();
     initAudio();
+    if (typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(true);
     playDemoWord();
 }
 
@@ -927,6 +929,7 @@ async function playDemoWord() {
     }
 
     const isReceiveMode = lessonDirection && lessonDirection.value === "receive";
+    const temporaryReceiveNoise = isReceiveMode && !receiveStarted;
     if (isReceiveMode) {
         clearReceiveRevealTimer();
         receivePlaybackDone = false;
@@ -941,7 +944,14 @@ async function playDemoWord() {
         playDemoBtn.textContent = "Zatrzymaj";
         playDemoBtn.classList.remove("nav-btn"); playDemoBtn.classList.add("danger-btn");
     }
-    await playMorseText(textToPlay, () => demoAbort);
+    if (temporaryReceiveNoise && typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(true);
+    try {
+        await playMorseText(textToPlay, () => demoAbort);
+    } finally {
+        if (temporaryReceiveNoise && !receiveStarted && typeof setReceiveNoisePlayback === "function") {
+            setReceiveNoisePlayback(false);
+        }
+    }
     if (!demoAbort && isReceiveMode) {
         const revealDelayMs = Number(receiveRevealDelaySlider.value) * 1000;
         receivePlaybackDone = revealDelayMs === 0;
@@ -1180,6 +1190,7 @@ if (statsResetBtn) {
 lessonType.addEventListener("change", () => { updateLessonControlsUI(); syncFreeModeButtons(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
 if (lessonDirection) lessonDirection.addEventListener("change", () => {
     receiveStarted = false;
+    if (typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(false);
     cancelReceiveCountdown(true);
     updateLessonControlsUI();
     syncFreeModeButtons();
