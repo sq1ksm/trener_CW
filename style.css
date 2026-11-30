@@ -12,21 +12,36 @@ body {
 }
 
 .topbar {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     margin-bottom: .4rem;
-    gap: .6rem;
-    flex-wrap: wrap;
+    gap: .4rem .6rem;
+}
+
+.topbar h1 {
+    grid-column: 1;
+    grid-row: 1;
 }
 
 .topbar-utility-actions {
+    grid-column: 2;
+    grid-row: 1;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: .7rem;
     flex-shrink: 0;
     margin-left: auto;
+}
+
+.topbar-wpm-badge {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: #7fd1b9;
+    font-weight: bold;
+    font-size: .95rem;
+    white-space: nowrap;
 }
 
 .topbar-action-slot {
@@ -55,24 +70,22 @@ body {
     white-space: nowrap;
 }
 
-.topbar > .row {
-    flex: 1 1 auto;
-}
-
 @media (max-width: 700px) {
     .topbar {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
         row-gap: 0.3rem;
     }
 
-    .topbar h1,
-    .topbar > .row {
-        flex-basis: 100%;
+    .topbar h1 {
+        padding-right: 48px;
     }
 
-    .topbar > .row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.25rem;
+    .topbar h1,
+    .topbar-utility-actions,
+    .topbar-wpm-badge {
+        grid-column: 1;
+        grid-row: auto;
     }
 
     .topbar-utility-actions {
@@ -82,6 +95,12 @@ body {
         justify-content: flex-end;
         gap: 0.5rem;
         margin-left: 0;
+    }
+
+    .topbar-utility-actions > .topbar-settings-icon {
+        position: absolute;
+        top: 0;
+        right: 0;
     }
 
     .topbar-action-slot,
@@ -106,6 +125,14 @@ body {
         width: auto;
         height: 36px;
     }
+}
+
+.topbar-utility-actions > .topbar-settings-icon {
+    box-sizing: border-box;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
 }
 
 h1 {
@@ -412,10 +439,12 @@ button.active-mode {
 
 .lesson-action-buttons .m3-btn {
     box-sizing: border-box;
-    flex: 0 0 120px;
-    width: 120px;
-    min-width: 120px;
-    padding: 0 8px;
+    flex: 0 0 108px;
+    width: 108px;
+    min-width: 108px;
+    height: 36px;
+    padding: 0 7px;
+    font-size: 0.7875rem;
 }
 
 .lesson-action-buttons .m3-btn-outlined.danger-btn {
