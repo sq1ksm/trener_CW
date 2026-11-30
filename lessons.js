@@ -286,9 +286,17 @@ function parseCustomFile(text, convertPl, removePunct) {
 }
 
 function updateLessonControlsUI() {
-    const mode = lessonType.value;
-    const isFile = mode === "file", isQso = mode === "qso", isKoch = mode === "koch", isFree = mode === "free", isCallsign = mode === "callsign", isShortcuts = mode === "shortcuts";
+    let mode = lessonType.value;
     const isReceive = lessonDirection && lessonDirection.value === "receive";
+    const freeOption = lessonType.querySelector('option[value="free"]');
+
+    if (freeOption) freeOption.disabled = isReceive;
+    if (isReceive && mode === "free") {
+        mode = "callsign";
+        lessonType.value = mode;
+    }
+
+    const isFile = mode === "file", isQso = mode === "qso", isKoch = mode === "koch", isFree = mode === "free", isCallsign = mode === "callsign", isShortcuts = mode === "shortcuts";
     if (receiveStartBtn) {
         const receiveActive = isReceive && receiveStarted;
         receiveStartBtn.style.display = isReceive ? "inline-flex" : "none";
@@ -487,7 +495,7 @@ function generateLessonWord() {
     if (mode === "free") return "";
     if (mode === "file") {
         if (!customWords.length) return "WCZYTAJ PLIK";
-        if (fileOrder.value === "seq") {
+        if (!fileOrder.checked) {
             const word = customWords[customWordIdx % customWords.length];
             fileInfo.textContent = `Pozycja ${(customWordIdx % customWords.length) + 1} / ${customWords.length}`;
             customWordIdx++;
@@ -746,7 +754,7 @@ function startReceiveSession() {
     playDemoWord();
 }
 
-function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true) {
+function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true, skipReceiveCountdown = true) {
     if (receiveNextWordTimer !== null) {
         clearTimeout(receiveNextWordTimer);
         receiveNextWordTimer = null;
@@ -768,7 +776,9 @@ function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true
     renderLesson();
     if (autoStartReceive && receiveStarted && lessonDirection && lessonDirection.value === "receive") {
         setTimeout(() => {
-            if (receiveStarted && !receiveChecked && targetWord) playDemoWord();
+            if (receiveStarted && !receiveChecked && targetWord) {
+                playDemoWord({ skipCountdown: skipReceiveCountdown });
+            }
         }, 350);
     }
     // 🔧 AUTO-QSO: po nowym wyrazie nadaj wzór
@@ -890,7 +900,7 @@ function checkLessonLetter(letter) {
     }
 }
 
-async function playDemoWord() {
+async function playDemoWord({ skipCountdown = false, preserveReceiveReveal = false } = {}) {
     if (isPlayingDemo) {
         if (lessonDirection && lessonDirection.value === "receive") receiveCountdownShown = false;
         stopDemoWord();
@@ -899,7 +909,7 @@ async function playDemoWord() {
     const textToPlay = lessonType.value === "free" ? typedWord : targetWord;
     if (!textToPlay) return;
 
-    if (lessonDirection && lessonDirection.value === "receive" && !receiveCountdownShown) {
+    if (!skipCountdown && lessonDirection && lessonDirection.value === "receive" && !receiveCountdownShown) {
         if (receiveCountdownPromise) return;
         demoAbort = false;
         receiveCountdownShown = true;
@@ -932,9 +942,11 @@ async function playDemoWord() {
     const temporaryReceiveNoise = isReceiveMode && !receiveStarted;
     if (isReceiveMode) {
         clearReceiveRevealTimer();
-        receivePlaybackDone = false;
-        receiveTextRevealed = false;
-        if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
+        if (!preserveReceiveReveal) {
+            receivePlaybackDone = false;
+            receiveTextRevealed = false;
+            if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
+        }
         updateLessonControlsUI();
         renderLesson();
     }
@@ -954,11 +966,13 @@ async function playDemoWord() {
     }
     if (!demoAbort && isReceiveMode) {
         const revealDelayMs = Number(receiveRevealDelaySlider.value) * 1000;
-        receivePlaybackDone = revealDelayMs === 0;
-        receiveTextRevealed = revealDelayMs === 0;
+        if (!(preserveReceiveReveal && receiveTextRevealed)) {
+            receivePlaybackDone = revealDelayMs === 0;
+            receiveTextRevealed = revealDelayMs === 0;
+        }
         updateLessonControlsUI();
         renderLesson();
-        if (revealDelayMs > 0) {
+        if (revealDelayMs > 0 && !(preserveReceiveReveal && receiveTextRevealed)) {
             clearReceiveRevealTimer();
             receiveRevealTimer = setTimeout(() => {
                 receiveRevealTimer = null;
@@ -985,7 +999,7 @@ function syncFreeModeButtons() {
         nextBtn.textContent = isFree ? "Wyczyść" : "Następny";
         nextBtn.classList.toggle("m3-btn-destructive", isFree);
     }
-    if (resetBtn) resetBtn.style.display = isFree ? "none" : "inline-flex";
+    if (resetBtn) resetBtn.style.display = (isReceive && !isFree) ? "inline-flex" : "none";
     if (statsResetBtn) statsResetBtn.style.display = isFree ? "none" : "inline-flex";
     if (autoBtn) {
         // 🔧 Auto-QSO nie ma sensu w trybie swobodnym (brak wzoru do nadania)
@@ -1187,7 +1201,18 @@ if (statsResetBtn) {
     });
 }
 
-lessonType.addEventListener("change", () => { updateLessonControlsUI(); syncFreeModeButtons(); lessonMsgEl.textContent = ""; nextLessonWord(true); });
+lessonType.addEventListener("change", () => {
+    if (lessonType.value === "free" && lessonDirection && lessonDirection.value === "receive") {
+        lessonDirection.value = "send";
+        receiveStarted = false;
+        if (typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(false);
+        cancelReceiveCountdown(true);
+    }
+    updateLessonControlsUI();
+    syncFreeModeButtons();
+    lessonMsgEl.textContent = "";
+    nextLessonWord(true);
+});
 if (lessonDirection) lessonDirection.addEventListener("change", () => {
     receiveStarted = false;
     if (typeof setReceiveNoisePlayback === "function") setReceiveNoisePlayback(false);
@@ -1218,12 +1243,11 @@ document.getElementById("lesson-reset-btn").addEventListener("click", async () =
         stopDemoWord(); clearTimeout(lessonGapTimer);
         lessonMsgEl.style.color = "";
         lessonMsgEl.textContent = "";
-        receiveChecked = false;
-        receivePlaybackDone = false;
-        receiveTextRevealed = false;
-        if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
         renderLesson();
-        if (receiveStarted) setTimeout(() => playDemoWord(), 350);
+        if (receiveStarted) setTimeout(() => playDemoWord({
+            skipCountdown: true,
+            preserveReceiveReveal: true
+        }), 350);
         return;
     }
 
@@ -1256,7 +1280,9 @@ document.getElementById("lesson-reset-btn").addEventListener("click", async () =
     if (lessonDirection && lessonDirection.value === "receive" && receiveStarted) setTimeout(() => playDemoWord(), 350);
 });
 
-if (playDemoBtn) playDemoBtn.addEventListener("click", playDemoWord);
+if (playDemoBtn) playDemoBtn.addEventListener("click", () => playDemoWord({
+    skipCountdown: lessonDirection && lessonDirection.value === "receive"
+}));
 if (receiveStartBtn) receiveStartBtn.addEventListener("click", () => {
     if (!lessonDirection || lessonDirection.value !== "receive") return;
     if (receiveStarted) stopReceiveSession();

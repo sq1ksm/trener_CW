@@ -29,7 +29,7 @@ function saveSettings() {
         shortcutsFrequency: shortcutsFrequency.value,
         lessonLen: lessonLen.value,
         callsignSuffix: callsignSuffix ? callsignSuffix.value : "none",
-        fileOrder: fileOrder.value,
+        fileOrder: fileOrder.checked ? "random" : "seq",
         kochStage: kochStage ? kochStage.value : "0",
         kochScope: kochScope ? kochScope.value : "only",
         noteDit: noteDitEl ? noteDitEl.value : "1",
@@ -95,7 +95,7 @@ function loadSettings() {
             if (["common", "rare", "all"].includes(p.shortcutsFrequency)) shortcutsFrequency.value = p.shortcutsFrequency;
             const callsignSuffix = document.getElementById("callsign-suffix");
             if (p.callsignSuffix && callsignSuffix) callsignSuffix.value = p.callsignSuffix;
-            if (p.fileOrder) fileOrder.value = p.fileOrder;
+            if (p.fileOrder) fileOrder.checked = p.fileOrder !== "seq";
             if (p.kochStage && kochStage) kochStage.value = p.kochStage;
             if (p.kochScope && kochScope) kochScope.value = p.kochScope;
             if (p.lessonType) lessonType.value = p.lessonType;

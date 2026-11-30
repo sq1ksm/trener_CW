@@ -439,7 +439,7 @@
                         <option value="shortcuts">Skróty</option>
                         <option value="callsign" selected>Znaki wywoławcze</option>
                         <option value="qso">Krótkie łączności</option>
-                        <option value="free">Swobodne nadawanie</option>
+                        <option value="free" disabled>Swobodne nadawanie</option>
                         <option value="file">Własny plik</option>
                     </select>
                     <label id="lesson-type-label" for="lesson-type">Lekcje</label>
@@ -524,14 +524,25 @@
 
             <div class="row lesson-extra-settings">
 
-                <div id="file-controls" class="row" style="display:none; flex-wrap:nowrap;">
-                    <button type="button" id="file-upload-btn" class="nav-btn">📂 Wczytaj plik</button>
-                    <button type="button" id="file-paste-btn" class="nav-btn">Wklej ze schowka</button>
+                <div id="file-controls" class="row file-controls" style="display:none;">
+                    <button type="button" id="file-upload-btn" class="m3-btn m3-btn-filled m3-btn-compact">
+                        <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L17.5 8H14V4.5zM11 12v6H9v-6H6l5-5 5 5h-3v6h-2z"/>
+                        </svg>
+                        <span>Wczytaj plik</span>
+                    </button>
+                    <button type="button" id="file-paste-btn" class="m3-btn m3-btn-filled m3-btn-compact">
+                        <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 3h-4.18A3 3 0 0 0 12 1a3 3 0 0 0-2.82 2H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm6 16H6V6h2v2h8V6h2v13zm-7-5v-2h6v2h-6zm0 4v-2h6v2h-6z"/>
+                        </svg>
+                        <span>Wklej ze schowka</span>
+                    </button>
                     <input type="file" id="lesson-file-input" accept=".txt,.csv" style="display:none;">
-                    <select id="file-order">
-                        <option value="random">Losowo</option>
-                        <option value="seq">Po kolei</option>
-                    </select>
+                    <label class="m3-switch file-random-switch" for="file-order">
+                        <input type="checkbox" id="file-order" checked>
+                        <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                        <span class="m3-switch-label">Losuj</span>
+                    </label>
                     <span id="file-info"
                         style="font-size:.82rem; color:#9aa3b0; max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Brak
                         pliku</span>
@@ -541,14 +552,14 @@
 
         <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
 
-            <button id="toggle-auto-btn" class="m3-btn m3-btn-outlined nav-btn">Auto-QSO</button>
+            <button id="toggle-auto-btn" class="m3-btn m3-btn-filled">Auto-QSO</button>
             <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn"
                 aria-pressed="false" style="display:none;">Start</button>
             <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
-            <button id="lesson-play-btn" class="m3-btn m3-btn-outlined nav-btn">Odsłuchaj</button>
-            <button id="lesson-reset-btn" class="m3-btn m3-btn-outlined">Powtórz</button>
-            <button id="stats-reset-btn" class="m3-btn m3-btn-outlined m3-btn-destructive">Zeruj liczniki</button>
-            <button id="fullscreen-btn" class="m3-btn m3-btn-outlined nav-btn">Pełny ekran</button>
+            <button id="lesson-play-btn" class="m3-btn m3-btn-filled">Odsłuchaj</button>
+            <button id="lesson-reset-btn" class="m3-btn m3-btn-filled">Powtórz</button>
+            <button id="stats-reset-btn" class="m3-btn m3-btn-filled m3-btn-destructive">Zeruj liczniki</button>
+            <button id="fullscreen-btn" class="m3-btn m3-btn-filled">Pełny ekran</button>
         </div>
 
         <div class="lesson-box" id="lesson-box">

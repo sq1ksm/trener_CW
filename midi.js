@@ -230,11 +230,17 @@ function refreshPorts() {
     if (outputs.some(p => p.id === prevOut)) outSel.value = prevOut;
 
     if (inputs.length === 0 && outputs.length === 0) {
-        statusEl.textContent = "Brak urządzeń MIDI (wejść: 0, wyjść: 0) — podłącz klucz / dongle USB.";
+        statusEl.textContent = "Brak urządzeń MIDI — podłącz dongle USB.";
+        statusEl.classList.add("status-no-midi");
+        const rxStatus = document.createElement("span");
+        rxStatus.className = "status-rx-note";
+        rxStatus.textContent = "Tryb RX jest dostępny.";
+        statusEl.append(document.createTextNode(" "), rxStatus);
         statusEl.style.color = "#f87171"; // czerwony
         statusEl.classList.add("status-error");
     } else {
         statusEl.textContent = `Gotowy. Wykryto wejść: ${inputs.length}, wyjść: ${outputs.length}.`;
+        statusEl.classList.remove("status-no-midi");
         statusEl.style.color = ""; // przywraca domyślny kolor z style.css (np. zielonkawy/szary)
         statusEl.classList.remove("status-error");
     }
