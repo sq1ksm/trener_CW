@@ -232,7 +232,7 @@
             <li><a href="#s2">Tryby lekcji do wyboru</a></li>
             <li><a href="#s3">Własne pliki (.txt / .csv)</a></li>
             <li><a href="#s4">Przyciski sterujące, statystyki i kontrola rytmu</a></li>
-            <li><a href="#s5">🎧 Auto-QSO — tryb naprzemienny
+            <li><a href="#s5">🎧 Echo — trening odbioru i nadawania</a></li>
             <li><a href="#s6">Skróty klawiszowe i okna dialogowe
             <li><a href="#s7">Rozwiązywanie problemów
             <li><a href="#s8">Tabela kodów CW</a></li>
@@ -287,7 +287,7 @@
             </li>
             <li><strong>Swobodne nadawanie (dekoder na żywo).</strong> Tryb bez wzorca — nadajesz dowolny tekst kluczem,
                 a dekoder wyświetla na bieżąco ostatnie 20 znaków (jedną linię) z automatycznym wstawianiem odstępów
-                między wyrazami. <em>W tym trybie przyciski „Powtórz", „Zeruj liczniki" oraz „🎧 Auto-QSO" są ukryte —
+                między wyrazami. <em>W tym trybie przyciski „Powtórz", „Zeruj liczniki" oraz „🎧 Echo" są ukryte —
                     bo nie ma wzorca do powtórzenia ani nadania.</em></li>
             <li><strong>Własny plik (.txt / .csv).</strong> Pozwala wczytać własną listę słów, skrótów Q albo zdań
                 z dysku lub wkleić tekst ze schowka.</li>
@@ -335,8 +335,8 @@
             </li>
             <li><span class="badge">⛶ Pełny ekran</span> — ukrywa górny pasek, ustawienia oraz listy wyboru, zostawiając
                 na ekranie wyłącznie przyciski i dużą zieloną ramkę ze znakami (idealne na smartfon). <em>Przycisk
-                    <code>🎧 Auto-QSO</code> pozostaje widoczny również w pełnym ekranie (wyróżniony kolorem
-                    turkusowym).</em></li>
+                    <code>Echo</code> pozostaje widoczny również w pełnym ekranie; podczas pracy zmienia się w czerwony
+                    <code>STOP</code>.</em></li>
             <li><strong>Zasady zaliczania i błędy:</strong>
                 <ul>
                     <li>Cyfra zero wyświetlana jest jako przekreślone <code>Ø</code>, aby łatwo odróżnić ją od litery
@@ -370,78 +370,31 @@
             szybko i słuchać wzoru wolniej. Osobne checkboxy pozwalają niezależnie synchronizować dekoder i odtwarzanie
             z WPM nadawania; po odznaczeniu każdego pojawia się jego osobny suwak.
             <em>Maks. przerwa między literami</em> ustawia tolerancję dekodera — większa wartość nie wymusza
-            dłuższych przerw w odsłuchu. W trybie Odbiór ustawisz też opóźnienie pojawienia się tekstu i przycisków
-            odpowiedzi po odsłuchu (0–15 s). Możesz również ustawić limit maksymalnej pauzy
-            w wyrazie oraz dopasować częstotliwość tonu (<code>350–950 Hz</code>). Jeśli na głośniku telefonu dźwięk
+            dłuższych przerw w odsłuchu. Suwak opóźnienia tekstu i odpowiedzi (0–15 s) działa w trybie Odbiór i Echo.
+            W trybie Odbiór ustawia czas do ujawnienia tekstu i odpowiedzi po odsłuchu, a w Echo — czas od zakończenia
+            odsłuchu do ujawnienia wzoru. W Echo można nadawać wcześniej, zaraz po dźwięku. Możesz również ustawić limit
+            maksymalnej pauzy w wyrazie oraz dopasować częstotliwość tonu (<code>350–950 Hz</code>). Jeśli na głośniku telefonu dźwięk
             delikatnie przycicha po pierwszej kropce (systemowy limiter głośnika), zmniejsz suwak <em>Głośność</em> w
             aplikacji na ok. <code>30–35%</code> i podgłośnij sam telefon przyciskami bocznymi.
         </div>
     </div>
 
-    <!-- 🔧 NOWA SEKCJA: Auto-QSO -->
+    <!-- Tryb Echo -->
     <div class="card" id="s5">
-        <h2>5. 🎧 Auto-QSO — tryb naprzemienny</h2>
-        <p>Tryb <strong>Auto-QSO</strong> zamienia trener w prawdziwego korespondenta: system <strong>nadaje wzór
-                telegrafią</strong>, a Ty <strong>odpowiadasz kluczem</strong>. Po poprawnym nadaniu — system
-            przechodzi
-            do następnego wyrazu i znowu nadaje. Jak w prawdziwym QSO.</p>
-
-        <h3>Jak włączyć</h3>
-        <ol>
-            <li>Kliknij przycisk <span class="badge">🎧 Auto-QSO</span> w pasku przycisków lekcji (obok
-                <code>Następny</code>).
-            </li>
-            <li>W okienku wybierz opcje:
-                <ul>
-                    <li><strong>Powtarzaj ten sam wyraz po błędzie</strong> — po pomyłce system nadaje ten sam wyraz
-                        jeszcze raz (do skutku).</li>
-                    <li><strong>Pokazuj tekst wyrazu</strong> — domyślnie <em>wyłączone</em>, żebyś ćwiczył
-                        <strong>odsłuch</strong>, a nie wzrok. Włącz, jeśli chcesz widzieć tekst.
-                    </li>
-                    <li><strong>Nadaj wzór od razu po starcie</strong> — jeśli wyłączysz, system czeka, aż
-                        <em>Ty</em>
-                        nadasz pierwszy znak (przydatne, gdy chcesz najpierw przygotować się do nadawania).
-                    </li>
-                </ul>
-            </li>
-            <li>Kliknij <span class="badge badge-ok">▶ Start</span>. Przycisk zmieni się na <span
-                    class="badge badge-err">⏹ Stop</span>.</li>
-        </ol>
-
-        <h3>Jak to działa — pasek statusu</h3>
-        <p>Nad ramką z wyrazem pojawia się kolorowy pasek informujący o stanie:</p>
-        <ul>
-            <li><strong>📡 System nadaje wzór…</strong> (czerwony) — trwa nadawanie, słuchaj i przygotuj się.</li>
-            <li><strong>🎤 Twoja kolej — nadaj odpowiedź…</strong> (zielony) — teraz Ty nadajesz kluczem.</li>
-            <li><strong>✅ Dobrze! Następny wyraz…</strong> (pomarańczowy) — zaliczone, system zaraz przejdzie dalej.
-            </li>
-            <li><strong>❌ Błąd — powtarzam ten sam wyraz…</strong> (pomarańczowy) — system powtórzy (jeśli wybrano
-                opcję powtarzania).</li>
-        </ul>
-
-        <h3>Ważne szczegóły</h3>
-        <ul>
-            <li><strong>Ukrywanie w trybie swobodnym.</strong> W trybie <em>Swobodne nadawanie</em> przycisk
-                <code>🎧 Auto-QSO</code> jest <strong>ukryty</strong> — bo nie ma wzorca do nadania (Ty nadajesz
-                dowolny tekst).
-            </li>
-            <li><strong>Pełny ekran.</strong> Przycisk <code>🎧 Auto-QSO</code> działa również w pełnym ekranie —
-                jest wyróżniony kolorem turkusowym (aktywny: czerwonym).</li>
-            <li><strong>Timeout 60 s.</strong> Jeśli po komunikacie <em>„Twoja kolej"</em> nic nie nadasz przez 60
-                sekund, system automatycznie powtórzy nadawanie wzoru.</li>
-            <li><strong>Zatrzymanie.</strong> Kliknij <span class="badge badge-err">⏹ Stop</span> lub zmień tryb
-                lekcji
-                — Auto-QSO wyłączy się natychmiast.</li>
-            <li><strong>Statystyki.</strong> Zaliczenia i błędy z Auto-QSO wliczają się do ogólnych liczników
-                <code>Zaliczone</code> / <code>Błędy</code> / <code>Skuteczność</code>.
-            </li>
-        </ul>
-
-        <div class="tip">
-            <strong>Wskazówka:</strong> Auto-QSO to najlepszy sposób nauki <strong>odsłuchu</strong> (head copy).
-            Zacznij od krótkich wyrazów (<code>3 znaki</code>) i niskiego WPM (<code>15–18</code>), z włączoną opcją
-            <em>Pokazuj tekst wyrazu</em>. Gdy poczujesz się pewnie — wyłącz podpowiedź tekstu i zwiększ tempo.
-        </div>
+        <h2>5. 🎧 Echo — odsłuch i nadawanie</h2>
+        <p>Kliknij <span class="badge">Echo</span>, aby rozpocząć ciągły tryb Echo. Wzór zostanie ukryty, a program
+            odtworzy go telegrafią. Po czasie ustawionym suwakiem             <em>Opóźnienie ujawnienia tekstu / odpowiedzi (RX / Echo)</em>
+            wzór zostanie odsłonięty. W Echo można zacząć nadawać już po zakończeniu dźwięku, bez czekania na jego
+            ujawnienie.</p>
+        <p>Poprawne nadanie zalicza zadanie i automatycznie odtwarza następny wzór. Po błędzie zadanie jest powtarzane.
+            Jeśli włączono <em>Automatycznie przejdź dalej po błędach (Nadawanie)</em>, suwak <em>Liczba błędów</em>
+            określa, po ilu pomyłkach program przejdzie do kolejnego zadania.</p>
+        <p>Po błędzie wzór pozostaje widoczny, a program ponownie go odtwarza. Ukrywa się dopiero po przejściu
+            do nowego zadania. Podczas działania przycisk
+            <strong>Echo</strong> zmienia się w czerwony <strong>STOP</strong>. Kliknij go, aby zatrzymać odtwarzanie
+            i powtarzanie oraz odsłonić wzór. Opóźnienie <code>0 s</code> odsłania go od razu po zakończeniu odsłuchu.</p>
+        <p>Przycisk Echo jest dostępny w lekcjach TX ze wzorem i ukryty w trybie RX oraz <em>Swobodne nadawanie</em>.
+            Statystyki i standardowe zasady zaliczania lekcji działają bez zmian.</p>
     </div>
 
     <!-- 🔧 NOWA SEKCJA: Skróty klawiszowe -->
@@ -513,18 +466,19 @@
             (Iambic A/B, Ultimatic, Bug, Straight Key).
         </div>
 
-        <div class="faq-q">Przycisk <code>🎧 Auto-QSO</code> nie reaguje.</div>
+        <div class="faq-q">Przycisk <code>Echo</code> nie reaguje.</div>
         <div class="faq-a">Sprawdź, czy nie jesteś w trybie <em>Swobodne nadawanie</em> — w tym trybie przycisk jest
             ukryty (bo nie ma wzorca do nadania). Zmień tryb lekcji na inny (np. <em>Znaki wywoławcze</em>), a
             przycisk wróci.</div>
 
-        <div class="faq-q">W Auto-QSO nic nie słyszę, tylko widzę „📡 System nadaje wzór…".</div>
-        <div class="faq-a">Kliknij <span class="badge badge-err">🔇 Włącz dźwięk</span> na górze strony. Auto-QSO
+        <div class="faq-q">W trybie Echo nic nie słyszę.</div>
+        <div class="faq-a">Kliknij <span class="badge badge-err">🔇 Włącz dźwięk</span> na górze strony. Odtwarzanie
             wymaga odblokowanego audio (przeglądarka blokuje dźwięk do pierwszego kliknięcia).</div>
 
-        <div class="faq-q">W Auto-QSO system czeka, a ja nie wiem, co nadawać.</div>
-        <div class="faq-a">Włącz opcję <strong>Pokazuj tekst wyrazu</strong> w okienku startowym Auto-QSO —
-            zobaczysz tekst do nadania. Domyślnie jest wyłączona, żeby ćwiczyć odsłuch.</div>
+        <div class="faq-q">Kiedy mogę zacząć nadawać po odsłuchu Echo?</div>
+        <div class="faq-a">Nadawać można od razu po zakończeniu odsłuchu. Suwak <em>Opóźnienie ujawnienia tekstu /
+                odpowiedzi (RX / Echo)</em> określa tylko, kiedy pojawi się wzór.
+        </div>
 
         <div class="faq-q">Przycisk <code>⛶ Pełny ekran</code> nie działa na iPhone.</div>
         <div class="faq-a">Safari na iOS nie wspiera Fullscreen API dla elementów HTML. Przycisk zadziała na

@@ -1,4 +1,4 @@
-const CACHE_NAME = "trener-cw-v23";
+const CACHE_NAME = "trener-cw-v27";
 const APP_FILES = [
   "./",
   "./index.html",

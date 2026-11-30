@@ -18,6 +18,7 @@ const fileControls = document.getElementById("file-controls"), fileUploadBtn = d
 const fileOrder = document.getElementById("file-order"), fileInfo = document.getElementById("file-info"), lessonLegend = document.getElementById("lesson-legend");
 const lessonBoxEl = document.getElementById("lesson-box"), lessonGridEl = document.getElementById("lesson-grid"), lessonMsgEl = document.getElementById("lesson-msg"), lessonStatsEl = document.getElementById("lesson-stats");
 const playDemoBtn = document.getElementById("lesson-play-btn");
+const echoBtn = document.getElementById("echo-btn");
 const receiveRevealDelaySlider = document.getElementById("receive-reveal-delay-slider");
 const receiveRevealDelayOut = document.getElementById("receive-reveal-delay-out");
 
@@ -130,16 +131,8 @@ receiveRevealDelaySlider.addEventListener("input", () => {
     receiveRevealDelayOut.textContent = `${receiveRevealDelaySlider.value} s`;
 });
 
-/* ============================================================
-   AUTO-QSO — zmienne stanu (muszą być na początku, bo funkcje niżej ich używają)
-   ============================================================ */
-let autoQsoActive = false;
-let autoQsoRepeatOnError = true;
-let autoQsoShowText = false;
-let autoQsoPlayFirst = true;
-let autoQsoGenerating = false;
-let autoQsoIdleTimer = null, autoQsoErrorTimer = null;
-const autoStatusBar = document.createElement("div");
+let echoActive = false, echoPending = false, echoRevealPending = false, echoGeneration = 0;
+let echoRevealTimer = null, echoRevealResolve = null;
 
 function getMyCall() {
     const clean = (myCallInput ? myCallInput.value : "SQ1KSM").trim().toUpperCase().replace(/[^A-Z0-9/]/g, "");
@@ -713,9 +706,12 @@ function triggerLessonFail(msg, reason) {
     const skipCurrentWord = skipAfterThreeErrorsCheck && skipAfterThreeErrorsCheck.checked &&
         lessonDirection && lessonDirection.value === "send" &&
         currentWordErrorCount >= Number(skipAfterErrorsSlider ? skipAfterErrorsSlider.value : 3);
-    // 🔧 AUTO-QSO: powiadom o błędzie
-    if (autoQsoActive) autoQsoOnError(skipCurrentWord);
-    else if (skipCurrentWord) nextLessonWord();
+    if (skipCurrentWord) nextLessonWord();
+    else if (echoActive) {
+        cancelEchoAttempt();
+        lessonGridEl.classList.remove("echo-hidden");
+        playEchoAttempt();
+    }
 }
 
 function stopDemoWord() {
@@ -755,6 +751,10 @@ function startReceiveSession() {
 }
 
 function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true, skipReceiveCountdown = true) {
+    const continueEcho = echoActive && lessonDirection && lessonDirection.value === "send" &&
+        lessonType.value !== "free";
+    if (continueEcho) cancelEchoAttempt();
+    else stopEchoSession();
     if (receiveNextWordTimer !== null) {
         clearTimeout(receiveNextWordTimer);
         receiveNextWordTimer = null;
@@ -762,8 +762,6 @@ function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true
     if (receiveCountdownPromise) cancelReceiveCountdown();
     clearReceiveRevealTimer();
     stopDemoWord(); clearTimeout(lessonGapTimer);
-    clearTimeout(autoQsoErrorTimer);
-    autoQsoErrorTimer = null;
     currentWordErrorCount = 0;
     lessonMsgEl.style.color = "";
     targetWord = generateLessonWord(); typedWord = ""; symbolBuf = "";
@@ -774,6 +772,13 @@ function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true
     if (receiveAnswerRow) receiveAnswerRow.style.display = "none";
     updateLessonControlsUI();
     renderLesson();
+    if (continueEcho) {
+        lessonGridEl.classList.add("echo-hidden");
+        syncEchoControls();
+        setTimeout(() => {
+            if (echoActive && targetWord) playEchoAttempt();
+        }, 0);
+    }
     if (autoStartReceive && receiveStarted && lessonDirection && lessonDirection.value === "receive") {
         setTimeout(() => {
             if (receiveStarted && !receiveChecked && targetWord) {
@@ -781,12 +786,11 @@ function nextLessonWord(restartReceiveCountdown = false, autoStartReceive = true
             }
         }, 350);
     }
-    // 🔧 AUTO-QSO: po nowym wyrazie nadaj wzór
-    if (autoQsoActive && !autoQsoGenerating) autoQsoTxAndWait();
 }
 
 function checkLessonLetter(letter) {
     if (lessonDirection && lessonDirection.value === "receive") return;
+    if (echoPending) return;
 
     // 1. Tryb swobodny (free)
     if (lessonType.value === "free") {
@@ -853,12 +857,7 @@ function checkLessonLetter(letter) {
         currentWordErrorCount = 0;
         passedCount++; flashBox("flash-ok");
         lessonMsgEl.style.color = "#00e676"; lessonMsgEl.textContent = "Zaliczone!";
-        // 🔧 AUTO-QSO: sukces — następny wyraz
-        if (autoQsoActive) {
-            autoQsoOnSuccess();
-        } else {
-            nextLessonWord();
-        }
+        nextLessonWord();
         return;
     }
 
@@ -994,7 +993,6 @@ function syncFreeModeButtons() {
     const nextBtn = document.getElementById("lesson-next-btn");
     const resetBtn = document.getElementById("lesson-reset-btn");
     const statsResetBtn = document.getElementById("stats-reset-btn");
-    const autoBtn = document.getElementById("toggle-auto-btn");
     if (playDemoBtn) playDemoBtn.style.display = isReceive ? "none" : "inline-flex";
     if (nextBtn) {
         nextBtn.textContent = isFree ? "Wyczyść" : "Następny";
@@ -1002,173 +1000,115 @@ function syncFreeModeButtons() {
     }
     if (resetBtn) resetBtn.style.display = (isReceive && !isFree) ? "inline-flex" : "none";
     if (statsResetBtn) statsResetBtn.style.display = isFree ? "none" : "inline-flex";
-    if (autoBtn) {
-        // 🔧 Auto-QSO nie ma sensu w trybie swobodnym (brak wzoru do nadania)
-        autoBtn.style.display = (isFree || isReceive) ? "none" : "inline-flex";
-        // Jeśli Auto-QSO było aktywne, a przechodzimy do free — wyłącz je
-        if (isFree && autoQsoActive) setAutoQsoMode(false);
-    }
+    if (echoBtn) echoBtn.style.display = (isFree || isReceive) ? "none" : "inline-flex";
 }
 
-/* ============================================================
-   🔧 AUTO-QSO — implementacja
-   ============================================================ */
-function setAutoStatus(text, cls) {
-    autoStatusBar.textContent = text;
-    autoStatusBar.className = "auto-status-bar " + (cls || "");
-    if (!autoStatusBar.parentNode) {
-        lessonBoxEl.parentNode.insertBefore(autoStatusBar, lessonBoxEl);
+function syncEchoControls() {
+    if (echoBtn) {
+        echoBtn.textContent = echoActive ? "STOP" : "Echo";
+        echoBtn.classList.toggle("m3-btn-destructive", echoActive);
+        echoBtn.setAttribute("aria-pressed", String(echoActive));
+        if (echoPending || echoRevealPending) echoBtn.setAttribute("aria-busy", "true");
+        else echoBtn.removeAttribute("aria-busy");
     }
+    if (playDemoBtn) playDemoBtn.disabled = echoActive;
 }
 
-function clearAutoStatus() {
-    if (autoStatusBar.parentNode) autoStatusBar.remove();
+function cancelEchoAttempt() {
+    echoGeneration++;
+    if (echoRevealTimer !== null) clearTimeout(echoRevealTimer);
+    echoRevealTimer = null;
+    if (echoRevealResolve) {
+        const resolve = echoRevealResolve;
+        echoRevealResolve = null;
+        resolve();
+    }
+    echoPending = false;
+    echoRevealPending = false;
 }
 
-function setAutoQsoMode(active) {
-    autoQsoActive = active;
-    document.body.classList.toggle("auto-qso-mode", active);
-    const btn = document.getElementById("toggle-auto-btn");
-    if (btn) {
-        btn.textContent = active ? "Stop" : "Echo";
-        btn.classList.toggle("danger-btn", active);
-        btn.classList.toggle("nav-btn", !active);
-    }
-    if (!active) {
-        clearAutoStatus();
-        clearTimeout(autoQsoIdleTimer);
-        clearTimeout(autoQsoErrorTimer);
-        autoQsoErrorTimer = null;
-        autoQsoGenerating = false;
-        lessonGridEl.style.opacity = "1";
-    }
+function stopEchoSession() {
+    echoActive = false;
+    cancelEchoAttempt();
+    stopDemoWord();
+    lessonGridEl.classList.remove("echo-hidden");
+    syncEchoControls();
 }
 
-async function autoQsoTxAndWait() {
-    if (!autoQsoActive) return;
-    autoQsoGenerating = true;
+function startEchoSession() {
+    if (!echoBtn || echoActive || lessonType.value === "free" ||
+        (lessonDirection && lessonDirection.value === "receive") || !targetWord) return;
 
-    // 1. Ukryj/pokaż tekst
-    if (autoQsoShowText) lessonGridEl.style.opacity = "1";
-    else lessonGridEl.style.opacity = "0.05";
+    clearTimeout(lessonGapTimer);
+    typedWord = "";
+    symbolBuf = "";
+    echoActive = true;
+    lessonGridEl.classList.add("echo-hidden");
+    syncEchoControls();
+    playEchoAttempt();
+}
 
-    // 2. Nadaj wzór
-    setAutoStatus("📡 System nadaje wzór…", "tx");
-    if (typeof stopDemoWord === "function") stopDemoWord();
-    await new Promise(r => setTimeout(r, 200));
+async function playEchoAttempt() {
+    if (!echoActive || echoPending || !targetWord) return;
 
-    initAudio();
-    await playMorseText(targetWord, () => !autoQsoActive);
+    stopDemoWord();
+    lessonMsgEl.style.color = "#9aa3b0";
+    lessonMsgEl.textContent = "Słuchaj wzoru…";
 
-    if (!autoQsoActive) return;
+    echoPending = true;
+    const generation = ++echoGeneration;
+    const revealDelayMs = Number(receiveRevealDelaySlider.value) * 1000;
+    syncEchoControls();
+    renderLesson();
 
-    // 3. Czekaj na odpowiedź
-    if (!autoQsoShowText) lessonGridEl.style.opacity = "1";
-    setAutoStatus("🎤 Twoja kolej — nadaj odpowiedź…", "rx");
-    autoQsoGenerating = false;
-
-    clearTimeout(autoQsoIdleTimer);
-    autoQsoIdleTimer = setTimeout(() => {
-        if (autoQsoActive && !autoQsoGenerating && typedWord.length === 0) {
-            autoQsoTxAndWait();
+    try {
+        initAudio();
+        const completed = await playMorseText(targetWord, () => !echoActive || generation !== echoGeneration);
+        if (generation !== echoGeneration || !echoActive) return;
+        if (!completed) {
+            stopEchoSession();
+            return;
         }
-    }, 60000);
-}
 
-function autoQsoOnSuccess() {
-    if (!autoQsoActive) return;
-    clearTimeout(autoQsoIdleTimer);
-    clearTimeout(autoQsoErrorTimer);
-    autoQsoErrorTimer = null;
-    setAutoStatus("✅ Dobrze! Następny wyraz…", "wait");
-    setTimeout(() => {
-        if (!autoQsoActive) return;
-        nextLessonWord();
-        // nextLessonWord() sam wywoła autoQsoTxAndWait() dzięki hakowi
-    }, 1200);
-}
-
-function autoQsoOnError(skipCurrentWord = false) {
-    if (!autoQsoActive) return;
-    clearTimeout(autoQsoIdleTimer);
-    clearTimeout(autoQsoErrorTimer);
-    if (skipCurrentWord) {
-        setAutoStatus("❌ 3 błędy — następne zadanie…", "wait");
-        autoQsoErrorTimer = setTimeout(() => {
-            autoQsoErrorTimer = null;
-            if (!autoQsoActive) return;
-            nextLessonWord();
-        }, 1500);
-    } else if (autoQsoRepeatOnError) {
-        setAutoStatus("❌ Błąd — powtarzam ten sam wyraz…", "wait");
-        autoQsoErrorTimer = setTimeout(() => {
-            autoQsoErrorTimer = null;
-            if (!autoQsoActive) return;
-            typedWord = ""; symbolBuf = "";
+        echoPending = false;
+        lessonMsgEl.textContent = "Nadaj usłyszany wzór.";
+        if (revealDelayMs > 0) {
+            echoRevealPending = true;
+            syncEchoControls();
             renderLesson();
-            autoQsoTxAndWait();
-        }, 1500);
-    } else {
-        setAutoStatus("❌ Błąd — następny wyraz…", "wait");
-        autoQsoErrorTimer = setTimeout(() => {
-            autoQsoErrorTimer = null;
-            if (!autoQsoActive) return;
-            nextLessonWord();
-            // nextLessonWord() sam wywoła autoQsoTxAndWait()
-        }, 1500);
+            await new Promise(resolve => {
+                echoRevealResolve = resolve;
+                echoRevealTimer = setTimeout(() => {
+                    echoRevealTimer = null;
+                    echoRevealResolve = null;
+                    resolve();
+                }, revealDelayMs);
+            });
+        }
+        if (generation !== echoGeneration || !echoActive) return;
+
+        echoRevealPending = false;
+        lessonGridEl.classList.remove("echo-hidden");
+        syncEchoControls();
+        renderLesson();
+    } catch (error) {
+        if (generation !== echoGeneration || !echoActive) return;
+        stopEchoSession();
+        lessonMsgEl.style.color = "#ff5252";
+        const message = error && error.message ? error.message : String(error);
+        lessonMsgEl.textContent = `Nie udało się odtworzyć wzoru: ${message}`;
     }
 }
 
-// Podłącz przyciski modala
-const autoBtn = document.getElementById("toggle-auto-btn");
-const autoModal = document.getElementById("auto-modal");
-if (autoBtn) {
-    autoBtn.addEventListener("click", () => {
-        if (autoQsoActive) { setAutoQsoMode(false); return; }
-        autoModal.classList.add("open");
-        autoModal.setAttribute("aria-hidden", "false");
-    });
-}
-
-if (autoModal) {
-    document.getElementById("auto-cancel").addEventListener("click", () => {
-        autoModal.classList.remove("open");
-        autoModal.setAttribute("aria-hidden", "true");
-    });
-
-    document.getElementById("auto-start").addEventListener("click", () => {
-        autoQsoRepeatOnError = document.getElementById("auto-repeat-on-error").checked;
-        autoQsoShowText = document.getElementById("auto-show-text").checked;
-        autoQsoPlayFirst = document.getElementById("auto-play-first").checked;
-
-        autoModal.classList.remove("open");
-        autoModal.setAttribute("aria-hidden", "true");
-
-        setAutoQsoMode(true);
-        typedWord = ""; symbolBuf = "";
+if (echoBtn) echoBtn.addEventListener("click", () => {
+    if (echoActive) {
+        stopEchoSession();
+        lessonMsgEl.textContent = "Echo zatrzymane.";
         renderLesson();
-
-        if (autoQsoPlayFirst) {
-            setTimeout(() => autoQsoTxAndWait(), 400);
-        } else {
-            setAutoStatus("🎤 Twoja kolej — nadaj odpowiedź…", "rx");
-        }
-    });
-
-    autoModal.addEventListener("click", (e) => {
-        if (e.target === autoModal) {
-            autoModal.classList.remove("open");
-            autoModal.setAttribute("aria-hidden", "true");
-        }
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && autoModal.classList.contains("open")) {
-            autoModal.classList.remove("open");
-            autoModal.setAttribute("aria-hidden", "true");
-        }
-    });
-}
+    } else {
+        startEchoSession();
+    }
+});
 
 /* ============================================================
    🔧 Przyciski z potwierdzeniem

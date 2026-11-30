@@ -140,6 +140,7 @@ let lastKeyUpAt = 0;
 const standardCharGapMult = 3.0;
 
 function onKeyDown() {
+    if (typeof echoPending !== "undefined" && echoPending) return;
     if (isDown) return;
     if (isPlayingDemo) stopDemoWord();
     const now = performance.now();

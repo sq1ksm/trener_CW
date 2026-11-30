@@ -447,6 +447,11 @@ button.active-mode {
     font-size: 0.7875rem;
 }
 
+.lesson-action-buttons .m3-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
 .lesson-action-buttons .m3-btn-outlined.danger-btn {
     background-color: rgba(147, 42, 42, 0.12);
     border-color: #7f4947;
@@ -644,6 +649,10 @@ body.focus-mode .lesson-action-buttons button.danger-btn {
     color: #e6e6e6;
     border-bottom: 2px solid #2a2f38;
     padding-bottom: .15rem;
+}
+
+.lesson-grid.echo-hidden .cell-target {
+    visibility: hidden;
 }
 
 .cell-typed {
@@ -932,14 +941,14 @@ body.focus-mode .lesson-grid.qso-mode {
     font-size: clamp(1.5rem, 4.5vw, 2.8rem);
 }
 
-body.focus-mode #toggle-auto-btn {
+body.focus-mode #echo-btn:not(.m3-btn-destructive) {
     background: #00a896;
     color: #000;
     font-weight: 700;
     border-color: #00a896;
 }
 
-body.focus-mode #toggle-auto-btn.danger-btn {
+body.focus-mode #echo-btn.m3-btn-destructive {
     background: #a95151;
     color: #1a0f10;
     border-color: #ca7a7a;
@@ -1097,66 +1106,6 @@ body.focus-mode #toggle-auto-btn.danger-btn {
     text-align: center;
 }
 
-.auto-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin: 0.5rem 0;
-    padding: 0.75rem;
-    border: 1px solid #3a424e;
-    border-radius: 14px;
-    background: #1b2028;
-    color: #d5dbe4;
-    line-height: 1.4;
-    cursor: pointer;
-}
-
-.auto-option input[type="checkbox"] {
-    appearance: none;
-    display: grid;
-    width: 20px;
-    height: 20px;
-    flex: 0 0 20px;
-    place-items: center;
-    margin: 0.05rem 0 0;
-    border: 2px solid #8e98a7;
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-}
-
-.auto-option input[type="checkbox"]::before {
-    content: "";
-    width: 9px;
-    height: 5px;
-    border-bottom: 2px solid #00201b;
-    border-left: 2px solid #00201b;
-    transform: rotate(-45deg) scale(0);
-    transition: transform 0.12s ease;
-}
-
-.auto-option input[type="checkbox"]::after {
-    content: none;
-}
-
-.auto-option input[type="checkbox"]:checked {
-    border-color: #00d1b2;
-    background: #00d1b2;
-}
-
-.auto-option input[type="checkbox"]:checked::before {
-    transform: rotate(-45deg) scale(1);
-}
-
-.auto-option input[type="checkbox"]:focus-visible {
-    outline: 2px solid #7fd1b9;
-    outline-offset: 3px;
-}
-
-.auto-modal-actions {
-    margin-top: 1rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .confirm-overlay,
     .confirm-box,
@@ -1164,56 +1113,6 @@ body.focus-mode #toggle-auto-btn.danger-btn {
         transition: none;
         scroll-behavior: auto;
     }
-}
-
-.auto-status-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: .5rem 1rem;
-    margin: .4rem 0;
-    background: linear-gradient(90deg, rgba(0, 168, 150, 0.15), rgba(0, 209, 178, 0.05));
-    border: 1px solid #00a896;
-    border-radius: 8px;
-    font-size: .9rem;
-    color: #7fd1b9;
-    font-weight: 600;
-    animation: autoPulse 1.6s ease-in-out infinite;
-}
-
-.auto-status-bar.tx {
-    background: linear-gradient(90deg, rgba(229, 57, 53, 0.15), rgba(255, 82, 82, 0.05));
-    border-color: #ff5252;
-    color: #ff8a80;
-}
-
-.auto-status-bar.rx {
-    background: linear-gradient(90deg, rgba(0, 230, 118, 0.15), rgba(0, 230, 118, 0.05));
-    border-color: #00e676;
-    color: #69f0ae;
-}
-
-.auto-status-bar.wait {
-    background: linear-gradient(90deg, rgba(245, 166, 35, 0.15), rgba(245, 166, 35, 0.05));
-    border-color: #f5a623;
-    color: #ffd180;
-}
-
-@keyframes autoPulse {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: .75;
-    }
-}
-
-body.auto-qso-mode #lesson-next-btn,
-body.auto-qso-mode #lesson-reset-btn {
-    opacity: .35;
-    pointer-events: none;
 }
 
 /* ============================================================

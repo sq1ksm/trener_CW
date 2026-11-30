@@ -14,7 +14,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Trener Telegrafii CW by SQ1KSM | v2</title>
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=49">
 </head>
 
 <body>
@@ -341,7 +341,7 @@
                     <output id="skip-after-errors-out">3 błędy</output>
                 </label>
             </div>
-            <label class="settings-range-label" style="margin-top:.25rem;"><span>Opóźnienie odpowiedzi i tekstu w trybie Odbiór:</span>
+            <label class="settings-range-label" style="margin-top:.25rem;"><span>Opóźnienie ujawnienia tekstu / odpowiedzi (RX / Echo):</span>
                 <input id="receive-reveal-delay-slider" type="range" min="0" max="15" step="1" value="0">
                 <output id="receive-reveal-delay-out">0 s</output>
             </label>
@@ -541,7 +541,7 @@
 
         <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
 
-            <button id="toggle-auto-btn" class="m3-btn m3-btn-filled">Echo</button>
+            <button id="echo-btn" type="button" class="m3-btn m3-btn-filled" aria-pressed="false">Echo</button>
             <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn"
                 aria-pressed="false" style="display:none;">Start</button>
             <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
@@ -593,39 +593,6 @@
         </div>
     </div>
 
-    <!-- 🔧 Modal Echo -->
-    <div id="auto-modal" class="confirm-overlay" aria-hidden="true">
-        <div class="confirm-box auto-modal-box" role="dialog" aria-modal="true" aria-labelledby="auto-title"
-            aria-describedby="auto-msg">
-            <div class="confirm-icon" aria-hidden="true">♪</div>
-            <h2 class="confirm-title" id="auto-title">Tryb Echo</h2>
-            <p class="confirm-msg" id="auto-msg">
-                System nadaje wzór. Nadaj dokładnie to, co usłyszysz. Po poprawnym nadaniu przejdzie do kolejnego
-                zadania.
-            </p>
-
-            <label class="auto-option">
-                <input type="checkbox" id="auto-repeat-on-error" checked>
-                Powtarzaj ten sam wyraz po błędzie
-            </label>
-
-            <label class="auto-option">
-                <input type="checkbox" id="auto-show-text">
-                Pokazuj tekst wyrazu (domyślnie ukryty — słuchaj!)
-            </label>
-
-            <label class="auto-option">
-                <input type="checkbox" id="auto-play-first" checked>
-                Nadaj wzór od razu po starcie
-            </label>
-
-            <div class="confirm-actions auto-modal-actions">
-                <button type="button" class="confirm-btn cancel" id="auto-cancel">Anuluj</button>
-                <button type="button" class="confirm-btn ok safe" id="auto-start">Start</button>
-            </div>
-        </div>
-    </div>
-
     <div id="ios-install-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="ios-install-title"
             aria-describedby="ios-install-msg">
@@ -641,7 +608,7 @@
     </div>
 
     <script src="morse.js?v=14"></script>
-    <script src="lessons.js?v=56"></script>
+    <script src="lessons.js?v=60"></script>
     <script src="midi.js?v=14"></script>
     <script src="app.js?v=28"></script>
 </body>
