@@ -410,6 +410,14 @@ button.active-mode {
     gap: 0.5rem;
 }
 
+.lesson-action-buttons .m3-btn {
+    box-sizing: border-box;
+    flex: 0 0 120px;
+    width: 120px;
+    min-width: 120px;
+    padding: 0 8px;
+}
+
 .lesson-action-buttons .m3-btn-outlined.danger-btn {
     background-color: rgba(147, 42, 42, 0.12);
     border-color: #7f4947;
@@ -1096,6 +1104,10 @@ body.focus-mode #toggle-auto-btn.danger-btn {
     border-left: 2px solid #00201b;
     transform: rotate(-45deg) scale(0);
     transition: transform 0.12s ease;
+}
+
+.auto-option input[type="checkbox"]::after {
+    content: none;
 }
 
 .auto-option input[type="checkbox"]:checked {

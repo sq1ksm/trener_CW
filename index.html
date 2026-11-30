@@ -137,14 +137,6 @@
                 <div class="topbar-action-slot topbar-action-slot-audio">
                     <button id="unlock-audio-btn" class="m3-btn m3-btn-outlined m3-btn-compact">Włącz dźwięk</button>
                 </div>
-                <!-- Material Design 3: Outlined Button (Pomoc) -->
-                <a href="pomoc.html" target="_blank" rel="noopener" class="m3-btn m3-btn-outlined">
-                    <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/>
-                    </svg>
-                    <span>Pomoc</span>
-                </a>
-
                 <!-- Material Design 3: Filled Button (Ustawienia) -->
                 <button id="toggle-settings-btn" type="button" class="m3-btn m3-btn-filled">
                     <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -552,13 +544,16 @@
 
         <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
 
-            <button id="toggle-auto-btn" class="m3-btn m3-btn-filled">Auto-QSO</button>
+            <button id="toggle-auto-btn" class="m3-btn m3-btn-filled">Echo</button>
             <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn"
                 aria-pressed="false" style="display:none;">Start</button>
             <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
             <button id="lesson-play-btn" class="m3-btn m3-btn-filled">Odsłuchaj</button>
             <button id="lesson-reset-btn" class="m3-btn m3-btn-filled">Powtórz</button>
             <button id="stats-reset-btn" class="m3-btn m3-btn-filled m3-btn-destructive">Zeruj liczniki</button>
+            <a href="pomoc.html" target="_blank" rel="noopener" class="m3-btn m3-btn-filled">
+                <span>Pomoc</span>
+            </a>
             <button id="fullscreen-btn" class="m3-btn m3-btn-filled">Pełny ekran</button>
         </div>
 
@@ -601,12 +596,12 @@
         </div>
     </div>
 
-    <!-- 🔧 Modal Auto-QSO -->
+    <!-- 🔧 Modal Echo -->
     <div id="auto-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box auto-modal-box" role="dialog" aria-modal="true" aria-labelledby="auto-title"
             aria-describedby="auto-msg">
             <div class="confirm-icon" aria-hidden="true">♪</div>
-            <h2 class="confirm-title" id="auto-title">Tryb Auto-QSO</h2>
+            <h2 class="confirm-title" id="auto-title">Tryb Echo</h2>
             <p class="confirm-msg" id="auto-msg">
                 System nadaje wzór. Nadaj dokładnie to, co usłyszysz. Po poprawnym nadaniu przejdzie do kolejnego
                 zadania.

@@ -995,6 +995,7 @@ function syncFreeModeButtons() {
     const resetBtn = document.getElementById("lesson-reset-btn");
     const statsResetBtn = document.getElementById("stats-reset-btn");
     const autoBtn = document.getElementById("toggle-auto-btn");
+    if (playDemoBtn) playDemoBtn.style.display = isReceive ? "none" : "inline-flex";
     if (nextBtn) {
         nextBtn.textContent = isFree ? "Wyczyść" : "Następny";
         nextBtn.classList.toggle("m3-btn-destructive", isFree);
@@ -1029,7 +1030,7 @@ function setAutoQsoMode(active) {
     document.body.classList.toggle("auto-qso-mode", active);
     const btn = document.getElementById("toggle-auto-btn");
     if (btn) {
-        btn.textContent = active ? "Stop" : "Auto-QSO";
+        btn.textContent = active ? "Stop" : "Echo";
         btn.classList.toggle("danger-btn", active);
         btn.classList.toggle("nav-btn", !active);
     }
