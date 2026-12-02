@@ -4,654 +4,1149 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pomoc — Trener Telegrafii CW (MIDI) by SQ1KSM</title>
+    <title>Pomoc — Trener Telegrafii CW by SQ1KSM</title>
     <style>
+        /* ===== Material Design 3 — dark scheme (dopasowany do trenera) ===== */
         :root {
-            color-scheme: dark;
+            --md-sys-color-primary: #7fd1b9;
+            --md-sys-color-on-primary: #00382e;
+            --md-sys-color-primary-container: #005144;
+            --md-sys-color-on-primary-container: #9cf2d6;
+            --md-sys-color-secondary-container: #2a2f38;
+            --md-sys-color-on-secondary-container: #d6dbe4;
+            --md-sys-color-surface: #0d0f12;
+            --md-sys-color-surface-container: #161a20;
+            --md-sys-color-surface-container-high: #1d222a;
+            --md-sys-color-on-surface: #e3e6eb;
+            --md-sys-color-on-surface-variant: #9aa3b0;
+            --md-sys-color-outline: #3a414d;
+            --md-sys-color-error: #ff5252;
+            --md-sys-color-success: #00e676;
+            --md-sys-shape-corner-l: 16px;
+            --md-sys-shape-corner-m: 12px;
+            --md-sys-shape-corner-s: 8px;
+            --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, .4), 0 1px 2px rgba(0, 0, 0, .3);
+            --md-sys-elevation-2: 0 3px 6px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .35);
+            --md-sys-motion: 200ms cubic-bezier(.2, 0, 0, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
         }
 
         body {
-            font: 15px/1.6 system-ui, sans-serif;
-            background: #14161a;
-            color: #e6e6e6;
-            max-width: 840px;
-            margin: 1.5rem auto;
-            padding: 0 1rem 2rem 1rem;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: .6rem;
-            margin-bottom: 1rem;
-            border-bottom: 1px solid #2a2f38;
-            padding-bottom: .7rem;
-        }
-
-        h1 {
-            font-size: 1.35rem;
             margin: 0;
-            color: #7fd1b9;
+            padding: 1.2rem clamp(1rem, 4vw, 3rem) 4rem;
+            background: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
+            line-height: 1.6;
+            max-width: 920px;
+            margin-inline: auto;
         }
 
-        h2 {
-            font-size: 1.1rem;
-            color: #00d1b2;
-            margin: 1.4rem 0 .5rem 0;
-            border-left: 3px solid #00a896;
-            padding-left: .6rem;
-        }
-
+        h1,
+        h2,
         h3 {
-            font-size: .98rem;
-            color: #e6e6e6;
-            margin: 1rem 0 .35rem 0;
+            font-weight: 500;
+            line-height: 1.25;
+            margin: 0;
         }
 
+        /* ===== Top app bar ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .8rem;
+            padding: 1rem 1.2rem;
+            margin: 0 -1rem 1.6rem;
+            background: color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--md-sys-color-outline);
+            border-radius: 0 0 var(--md-sys-shape-corner-l) var(--md-sys-shape-corner-l);
+        }
+
+        .topbar h1 {
+            font-size: 1.15rem;
+            color: var(--md-sys-color-primary);
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        /* ===== Przyciski MD3 (filled tonal / text) ===== */
+        .btn {
+            font: inherit;
+            font-weight: 500;
+            font-size: .9rem;
+            padding: .55rem 1.4rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            transition: background var(--md-sys-motion), box-shadow var(--md-sys-motion), transform var(--md-sys-motion);
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn-filled {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: var(--md-sys-elevation-1);
+        }
+
+        .btn-filled:hover {
+            box-shadow: var(--md-sys-elevation-2);
+            filter: brightness(1.08);
+        }
+
+        .btn-tonal {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .btn-tonal:hover {
+            background: var(--md-sys-color-surface-container-high);
+        }
+
+        /* ===== Karty ===== */
         .card {
-            background: #181b20;
-            border: 1px solid #2a2f38;
-            border-radius: 8px;
-            padding: .9rem 1.1rem;
-            margin: .8rem 0;
+            background: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-l);
+            padding: 1.4rem 1.6rem;
+            margin-bottom: 1.2rem;
+            box-shadow: var(--md-sys-elevation-1);
+            border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
         }
 
-        ul,
-        ol {
-            margin: .4rem 0;
-            padding-left: 1.3rem;
+        .card h2 {
+            font-size: 1.15rem;
+            color: var(--md-sys-color-primary);
+            margin-bottom: .9rem;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
         }
 
+        .card h3 {
+            font-size: 1rem;
+            margin: 1.1rem 0 .4rem;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        p,
         li {
-            margin: .35rem 0;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        strong {
+            color: var(--md-sys-color-on-surface);
+            font-weight: 600;
         }
 
         code,
-        .mono {
-            font-family: 'Fira Code', ui-monospace, Consolas, monospace;
-            background: #0d0f12;
-            color: #7fd1b9;
-            padding: .12rem .4rem;
-            border-radius: 4px;
-            border: 1px solid #2a2f38;
-            font-size: .9em;
+        kbd {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: .88em;
+            background: var(--md-sys-color-surface-container-high);
+            color: var(--md-sys-color-primary);
+            padding: .12em .45em;
+            border-radius: var(--md-sys-shape-corner-s);
+            border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 60%, transparent);
         }
 
-        .badge {
-            display: inline-block;
-            background: #243040;
-            border: 1px solid #364252;
-            color: #e6e6e6;
-            padding: .15rem .5rem;
-            border-radius: 5px;
-            font-size: .85rem;
+        kbd {
+            color: var(--md-sys-color-on-surface);
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .4);
+            white-space: nowrap;
+        }
+
+        /* ===== Listy ===== */
+        ul,
+        ol {
+            padding-left: 1.3rem;
+            margin: .4rem 0;
+        }
+
+        li {
+            margin-bottom: .35rem;
+        }
+
+        /* ===== Tabela znaków ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: ui-monospace, monospace;
+            font-size: .9rem;
+            margin-top: .6rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: .45rem .7rem;
+            border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 50%, transparent);
+        }
+
+        th {
+            color: var(--md-sys-color-primary);
             font-weight: 600;
         }
 
-        .badge-ok {
-            background: #00a896;
-            color: #000;
-            border-color: #00a896;
-        }
-
-        .badge-err {
-            background: #e53935;
-            color: #fff;
-            border-color: #ff6f60;
-        }
-
-        .morse-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-            gap: .45rem;
-            margin-top: .5rem;
-        }
-
-        .morse-item {
-            background: #0d0f12;
-            border: 1px solid #2a2f38;
-            border-radius: 6px;
-            padding: .35rem .55rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: 'Fira Code', ui-monospace, Consolas, monospace;
-        }
-
-        .morse-ch {
+        td:first-child {
+            color: var(--md-sys-color-on-surface);
             font-weight: bold;
-            color: #ffffff;
-            font-size: 1rem;
+            text-align: center;
         }
 
-        .morse-code {
-            color: #7fd1b9;
-            font-weight: bold;
-            letter-spacing: .08em;
+        tbody tr:hover {
+            background: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
         }
 
-        .tip {
-            background: #0e2a26;
-            border: 1px solid #00a896;
-            border-radius: 8px;
-            padding: .75rem 1rem;
-            margin: .8rem 0;
-            font-size: .92rem;
+        .morse-sym {
+            color: var(--md-sys-color-primary);
+            letter-spacing: .12em;
         }
 
-        button {
-            background: #00d1b2;
-            color: #000;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            padding: .45rem .9rem;
+        .prosign-description {
+            display: block;
+            margin-top: .1rem;
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: .75rem;
+            line-height: 1.3;
+        }
+
+        /* ===== Chipy / znaczniki ===== */
+        .chip {
+            display: inline-block;
+            font-size: .78rem;
+            font-weight: 600;
+            padding: .18rem .7rem;
+            border-radius: 999px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            margin-right: .35rem;
+            vertical-align: middle;
+        }
+
+        .chip.warn {
+            background: #4a3b0c;
+            color: #ffe08a;
+        }
+
+        .chip.info {
+            background: #16324a;
+            color: #9cd3ff;
+        }
+
+        /* ===== Sekcja Q&A ===== */
+        details {
+            background: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-shape-corner-m);
+            margin-bottom: .6rem;
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent);
+        }
+
+        summary {
             cursor: pointer;
+            padding: .85rem 1.1rem;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: background var(--md-sys-motion);
         }
 
-        /* 🔧 NOWE: spis treści */
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::after {
+            content: "▾";
+            color: var(--md-sys-color-primary);
+            transition: transform var(--md-sys-motion);
+            font-size: 1.1rem;
+        }
+
+        details[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        summary:hover {
+            background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+        }
+
+        details .answer {
+            padding: 0 1.1rem 1rem;
+            color: var(--md-sys-color-on-surface-variant);
+            border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent);
+            padding-top: .8rem;
+        }
+
+        /* ===== Callout ===== */
+        .callout {
+            border-radius: var(--md-sys-shape-corner-m);
+            padding: .9rem 1.1rem;
+            margin: .9rem 0;
+            font-size: .92rem;
+            display: flex;
+            gap: .7rem;
+            align-items: flex-start;
+        }
+
+        .callout.info {
+            background: #16324a;
+            color: #9cd3ff;
+            border-left: 4px solid #4a90d9;
+        }
+
+        .callout.warn {
+            background: #4a3b0c;
+            color: #ffe08a;
+            border-left: 4px solid #f0b429;
+        }
+
+        .callout.ok {
+            background: #0c3a22;
+            color: #8ff0b8;
+            border-left: 4px solid var(--md-sys-color-success);
+        }
+
+        /* ===== Spis treści (TOC) ===== */
         .toc {
-            background: #0e2a26;
-            border: 1px solid #00a896;
-            border-radius: 8px;
-            padding: .8rem 1.1rem;
-            margin: .8rem 0 1.2rem 0;
+            background: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-l);
+            padding: 1.2rem 1.4rem;
+            margin-bottom: 1.4rem;
+            border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
+            box-shadow: var(--md-sys-elevation-1);
+        }
+
+        .toc h2 {
+            font-size: 1.05rem;
+            color: var(--md-sys-color-primary);
+            margin-bottom: .8rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
         }
 
         .toc ol {
-            margin: .3rem 0;
-            padding-left: 1.4rem;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: .35rem .9rem;
         }
 
         .toc a {
-            color: #7fd1b9;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .5rem .7rem;
+            border-radius: var(--md-sys-shape-corner-s);
+            color: var(--md-sys-color-on-surface-variant);
             text-decoration: none;
+            font-size: .92rem;
+            transition: background var(--md-sys-motion), color var(--md-sys-motion);
+            border-left: 3px solid transparent;
+        }
+
+        .toc a .toc-num {
+            color: var(--md-sys-color-primary);
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            min-width: 1.6em;
         }
 
         .toc a:hover {
-            text-decoration: underline;
+            background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+            color: var(--md-sys-color-on-surface);
         }
 
-        /* 🔧 NOWE: tabela skrótów */
-        table.keys {
-            width: 100%;
-            border-collapse: collapse;
-            margin: .5rem 0;
-            font-size: .9rem;
-        }
-
-        table.keys th,
-        table.keys td {
-            border: 1px solid #2a2f38;
-            padding: .4rem .6rem;
-            text-align: left;
-        }
-
-        table.keys th {
-            background: #0d0f12;
-            color: #7fd1b9;
+        .toc a.active {
+            background: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+            color: var(--md-sys-color-on-surface);
+            border-left-color: var(--md-sys-color-primary);
             font-weight: 600;
         }
 
-        table.keys td:first-child {
-            width: 38%;
+        /* ===== Stopka ===== */
+        .site-footer {
+            margin-top: 2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
+            font-size: .88rem;
+            color: var(--md-sys-color-on-surface-variant);
+            text-align: center;
         }
 
-        /* 🔧 NOWE: sekcja rozwiązywania problemów */
-        .faq-q {
+        .site-footer .disclaimer {
+            max-width: 640px;
+            margin: .5rem auto;
+            font-size: .82rem;
+            line-height: 1.55;
+            opacity: .85;
+        }
+
+        /* ===== Back to top ===== */
+        .fab {
+            position: fixed;
+            right: 1.4rem;
+            bottom: 1.4rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            text-decoration: none;
+            box-shadow: var(--md-sys-elevation-2);
+            transition: transform var(--md-sys-motion), filter var(--md-sys-motion);
+        }
+
+        .fab:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 1rem .8rem 4rem;
+            }
+
+            .card {
+                padding: 1.1rem 1rem;
+            }
+
+            .topbar {
+                margin: 0 -.8rem 1.2rem;
+                padding: .8rem .9rem;
+            }
+
+            th,
+            td {
+                padding: .35rem .4rem;
+                font-size: .82rem;
+            }
+        }
+
+        /* ===== Stopka MD3 ===== */
+        .site-footer {
+            margin-top: 2.4rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 55%, transparent);
+            display: grid;
+            gap: .55rem;
+            text-align: center;
+        }
+
+        .site-footer .disclaimer {
+            max-width: 640px;
+            margin: 0 auto;
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: .78rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .site-footer .meta {
+            font-size: .75rem;
+            color: var(--md-sys-color-primary);
             font-weight: 700;
-            color: #7fd1b9;
-            margin-top: .8rem;
+            letter-spacing: .04em;
+            margin: 0;
         }
-
-        .faq-a {
-            margin: .2rem 0 .6rem 0;
-            padding-left: .8rem;
-            border-left: 2px solid #2a2f38;
-        }
-
-        /* 🔧 NOWE: znacznik „nowe" */
     </style>
 </head>
 
 <body>
 
+    <!-- ===== Top app bar ===== -->
     <div class="topbar">
-        <h1>❓ Instrukcja obsługi — Trener Telegrafii CW (MIDI)</h1>
-        <button type="button" onclick="window.close()">✕ Zamknij pomoc</button>
+        <h1>Pomoc — Trener CW</h1>
+        <a id="return-to-trainer" href="index.html" class="btn btn-tonal">&larr; Powrót do trenera</a>
     </div>
 
-    <!-- 🔧 NOWE: spis treści -->
-    <div class="toc">
-        <strong>Spis treści:</strong>
+    <div class="callout info">
+        <span>Ta strona to skrócona instrukcja. Trener działa w całości w przeglądarce — dane nie opuszczają
+            Twojego komputera, a ustawienia (MIDI, audio, tempo, tryb lekcji, znak) są zapisywane tylko lokalnie
+            w <code>localStorage</code>.</span>
+    </div>
+
+    <!-- ===== Spis treści ===== -->
+    <nav class="toc" aria-label="Spis treści">
+        <h2>Spis treści</h2>
         <ol>
-            <li><a href="#s1">Szybki start i podłączenie sprzętu</a></li>
-            <li><a href="#s2">Tryby lekcji do wyboru</a></li>
-            <li><a href="#s3">Własne pliki (.txt / .csv)</a></li>
-            <li><a href="#s4">Przyciski sterujące, statystyki i kontrola rytmu</a></li>
-            <li><a href="#s5">🎧 Echo — trening odbioru i nadawania</a></li>
-            <li><a href="#s6">Skróty klawiszowe i okna dialogowe
-            <li><a href="#s7">Rozwiązywanie problemów
-            <li><a href="#s8">Tabela kodów CW</a></li>
+            <li><a href="#szybki-start"><span class="toc-num">1.</span> Szybki start</a></li>
+            <li><a href="#ustawienia"><span class="toc-num">2.</span> Ustawienia i panel boczny</a></li>
+            <li><a href="#tryby-lekcji"><span class="toc-num">3.</span> Tryby lekcji</a></li>
+            <li><a href="#skroty"><span class="toc-num">4.</span> Skróty klawiszowe</a></li>
+            <li><a href="#tabela"><span class="toc-num">5.</span> Tabela znaków Morse'a</a></li>
+            <li><a href="#faq"><span class="toc-num">6.</span> Częste pytania (FAQ)</a></li>
+            <li><a href="#sciaga"><span class="toc-num">7.</span> Ściąga: tryb &rarr; co ćwiczysz</a></li>
         </ol>
-    </div>
+    </nav>
 
-    <div class="card" id="s1">
-        <h2>1. Szybki start i podłączenie sprzętu</h2>
+    <!-- ===== 1. Szybki start ===== -->
+    <div class="card">
+        <h2 id="szybki-start">Szybki start</h2>
         <ol>
-            <li><strong>Przeglądarka.</strong> Użyj przeglądarki obsługującej Web MIDI API (Google Chrome, Microsoft
-                Edge, Opera lub Android Chrome przez adapter OTG).</li>
-            <li><strong>Dongle Vail / klucz MIDI.</strong> Podłącz interfejs USB przed otwarciem strony (lub odśwież
-                stronę po podłączeniu). W zakładce <code>⚙ Ustawienia</code> wybierz porty Wejścia i Wyjścia MIDI oraz
-                jeden z 5 trybów pracy klucza: <code>Iambic A</code>, <code>Iambic B</code>, <code>Ultimatic</code>,
-                <code>Bug</code> lub <code>Straight Key</code>.
+            <li>Podłącz <strong>dongle Vail</strong> (lub dowolny klucz MIDI) do USB.</li>
+            <li>Wejdź do <strong>Ustawienia &rarr; Połączenie MIDI</strong> i wybierz urządzenie w polach
+                <em>Wejście</em>
+                i <em>Wyjście</em>.
             </li>
-            <li><strong>Nuta i kanał MIDI.</strong> Domyślnie aktywna jest opcja <code>Akceptuj każdą nutę</code> oraz
-                kanał <code>Wszystkie</code>, dzięki czemu trener współpracuje od razu z każdym kluczem MIDI. Jeśli
-                chcesz filtrować sygnał, odznacz tę opcję i wpisz konkretną <code>Nutę klucza</code> (np.
-                <code>60</code> dla Vail Adaptera).
-            </li>
-            <li><strong>Dźwięk (Sidetone).</strong> Jeśli na górze widoczny jest czerwony przycisk <span
-                    class="badge badge-err">🔇 Włącz dźwięk</span>, kliknij go raz (lub dotknij ekranu), aby odblokować
-                audio w przeglądarce.</li>
-            <li><strong>Wygaszanie ekranu.</strong> Podczas pracy na telefonie aplikacja automatycznie blokuje
-                wygaszanie ekranu (<em>Screen Wake Lock</em>).</li>
+            <li>Wciśnij <strong>Włącz dźwięk</strong> w prawym górnym rogu — przeglądarki wymagają gestu
+                użytkownika, żeby uruchomić audio.</li>
+            <li>Ustaw <strong>WPM</strong> i wybierz tryb Dongla (domyślnie <em>Iambic B</em>).</li>
+            <li>Wybierz <strong>tryb lekcji</strong> i nadawaj — dekoder porówna to, co wykluczasz, z celem.</li>
+            <li>Jeśli przeglądarka oferuje instalację, przycisk <strong>Zainstaluj</strong> dodaje aplikację jako
+                osobną PWA. Na iPhonie/iPadzie użyj „Udostępnij” → „Do ekranu początkowego”.</li>
         </ol>
-    </div>
-
-    <div class="card" id="s2">
-        <h2>2. Tryby lekcji do wyboru</h2>
-        <ul>
-            <li><strong>Metoda Kocha.</strong> Pełna 40-znakowa sekwencja (zgodna z LCWO / G4FON)
-                podzielona na 20 par: <code>KM</code>, <code>RS</code>, <code>UA</code>, <code>PT</code>,
-                <code>LO</code>, <code>WI</code>, <code>NJ</code>, <code>EF</code>, <code>ØY</code>, <code>VG</code>,
-                <code>5Q</code>, <code>9Z</code>, <code>H3</code>, <code>8B</code>, <code>?4</code>, <code>27</code>,
-                <code>C1</code>, <code>D6</code>, <code>X=</code>, <code>/&lt;SK&gt;</code>. Wybierz lekcję i zakres:
-                <em>Tylko nowe</em> albo <em>Wszystkie</em> (nowa para wraz z poprzednimi znakami).
-            </li>
-            <li><strong>Tylko litery.</strong> Losowe grupy liter A–Z o wybranej długości od 1 do 10 znaków.</li>
-            <li><strong>Tylko cyfry.</strong> Losowe grupy cyfr 0–9 o wybranej długości od 1 do 10 znaków.</li>
-            <li><strong>Losowe znaki.</strong> Losowe grupy liter i cyfr o wybranej długości od 1 do 10 znaków.</li>
-            <li><strong>Znaki wywoławcze.</strong> Generuje realistyczne znaki krótkofalarskie (np. <code>SQ1KSM</code>,
-                <code>DL4AB</code>, <code>K1A</code>) o wybranej długości od 3 do 10 znaków. W polu <em>Dodaj</em>
-                możesz wybrać sam znak (np. <code>SQ1KSM</code>), losowy dodatek <code>/P</code>, <code>/QRP</code>
-                lub <code>/MM</code>, albo znak zapytania po znaku (np. <code>SQ1KSM?</code>) do ćwiczenia prośby
-                o potwierdzenie. Znak zapytania jest interpunkcją, nie częścią znaku wywoławczego.</li>
-            <li><strong>Krótkie łączności (QSO).</strong> Ćwiczy całe frazy stosowane na pasmach (np.
-                <code>CQ TEST SQ1KSM</code>, <code>CQ SOTA SQ1KSM/P</code>, raporty <code>599</code>/<code>579</code>,
-                pożegnania <code>73 &lt;AR&gt; &lt;SK&gt;</code>) z automatycznym wstawieniem Twojego znaku wpisanego w
-                <code>⚙ Ustawienia</code>.
-            </li>
-            <li><strong>Swobodne nadawanie (dekoder na żywo).</strong> Tryb bez wzorca — nadajesz dowolny tekst kluczem,
-                a dekoder wyświetla na bieżąco ostatnie 20 znaków (jedną linię) z automatycznym wstawianiem odstępów
-                między wyrazami. <em>W tym trybie przyciski „Powtórz", „Zeruj liczniki" oraz „🎧 Echo" są ukryte —
-                    bo nie ma wzorca do powtórzenia ani nadania.</em></li>
-            <li><strong>Własny plik (.txt / .csv).</strong> Pozwala wczytać własną listę słów, skrótów Q albo zdań
-                z dysku lub wkleić tekst ze schowka.</li>
-        </ul>
-    </div>
-
-    <div class="card" id="s3">
-        <h2>3. Własne pliki (.txt / .csv) — zasady przygotowania</h2>
-        <ul>
-            <li><strong>Format zapisu.</strong> Wpisz wyrazy lub krótkie zdania po jednym w każdej linii (oddzielone
-                Enterem) albo oddzielone średnikiem <code>;</code> lub pionową kreską <code>|</code>. Możesz wybrać
-                <em>Wczytaj plik</em> albo <em>Wklej ze schowka</em>.</li>
-            <li><strong>Wklejanie ze schowka.</strong> Przeglądarka musi zezwolić na dostęp do schowka (zwykle wymaga
-                to strony HTTPS lub localhost). Jeśli schowek jest pusty albo niedostępny, komunikat pojawi się przy
-                kontrolkach pliku.</li>
-            <li><strong>Automatyczny podział długich zdań.</strong> Zdania dłuższe niż 20 znaków są automatycznie
-                dzielone na krótsze fragmenty (bez przecinania wyrazów), aby mieściły się w jednym wierszu na ekranie
-                telefonu.</li>
-            <li><strong>Polskie litery.</strong> Jeśli w tekście znajdują się znaki <code>Ą Ć Ę Ł Ń Ó Ś Ź Ż</code>,
-                program zapyta po wczytaniu, czy zamienić je na zwykłe litery łacińskie
-                (<code>A C E L N O S Z Z</code>), czy zachować polskie kody telegraficzne CW.</li>
-            <li><strong>Kropki i przecinki.</strong> Jeśli tekst zawiera kropki lub przecinki (<code>. ,</code>),
-                program zapyta, czy je usunąć przed ćwiczeniem, czy pozostawić do nadawania.</li>
-            <li><strong>Kolejność.</strong> Wybierz <em>Losowo</em> albo <em>Po kolei</em> (z licznikiem postępu).</li>
-        </ul>
-    </div>
-
-    <div class="card" id="s4">
-        <h2>4. Przyciski sterujące, statystyki i kontrola rytmu</h2>
-        <ul>
-            <li><span class="badge badge-ok">Następny</span> / <span class="badge badge-ok">Wyczyść</span> — losuje lub
-                pobiera kolejny znak, grupę albo zdanie (w trybie <em>Swobodnego nadawania</em> przycisk zmienia nazwę
-                na <strong>Wyczyść</strong> i zeruje ekran).</li>
-            <li><span class="badge">🔊 Odsłuchaj</span> / <span class="badge badge-err">⏹ Zatrzymaj</span> —
-                odtwarza bieżący wzór (lub nadany tekst w trybie swobodnym) w tempie ustawionym suwakiem
-                <em>WPM odtwarzania (odsłuch)</em>. Ponowne kliknięcie,
-                zmiana słowa lub dotknięcie klawisza natychmiast przerywa odsłuch.</li>
-            <li><span class="badge">Powtórz</span> — zeruje aktualnie wpisane znaki, pozwalając powtórzyć
-                bieżące zadanie od początku. <em>Jeśli nic nie wpisano, przycisk działa od razu (bez pytania). Jeśli
-                    wpisano tekst — pojawia się okno potwierdzenia.</em></li>
-            <li><span class="badge">🔄 Zeruj liczniki</span> — resetuje licznik <code>Zaliczone</code>,
-                <code>Błędy</code> oraz wskaźnik procentowy <code>Skuteczność</code> (przydatne przy rozpoczynaniu
-                nowego etapu w Metodzie Kocha, gdzie zaleca się przekroczenie <strong>90%</strong> skuteczności).
-                <em>Przycisk pyta o potwierdzenie w osobnym okienku — przez pomyłkę nie skasujesz statystyk.</em>
-            </li>
-            <li><span class="badge">⛶ Pełny ekran</span> — ukrywa górny pasek, ustawienia oraz listy wyboru, zostawiając
-                na ekranie wyłącznie przyciski i dużą zieloną ramkę ze znakami (idealne na smartfon). <em>Przycisk
-                    <code>Echo</code> pozostaje widoczny również w pełnym ekranie; podczas pracy zmienia się w czerwony
-                    <code>STOP</code>.</em></li>
-            <li><strong>Zasady zaliczania i błędy:</strong>
-                <ul>
-                    <li>Cyfra zero wyświetlana jest jako przekreślone <code>Ø</code>, aby łatwo odróżnić ją od litery
-                        <code>O</code>.
-                    </li>
-                    <li>Nierozpoznana kombinacja kropek i kresek oznaczana jest symbolem <code>¤</code> (dzięki czemu
-                        nie myli się z prawidłowym znakiem zapytania <code>?</code>).</li>
-                    <li>Odstępy między wyrazami w QSO i zdaniach oznaczone są symbolem <code>␣</code> i zaliczają się
-                        automatycznie.</li>
-                    <li>Przy błędzie lub zbyt długiej pauzie wyraz resetuje się od nowa, a program podpowiada prawidłowy
-                        kod CW pomylonego znaku.</li>
-                    <li><strong>Diagnostyka błędu</strong> — komunikat pod przyciskami zawiera teraz krótki powód w
-                        nawiasach kwadratowych:
-                        <ul>
-                            <li><code>[timeout]</code> — zbyt długa przerwa (przekroczono limit <em>Maks. przerwa w
-                                    wyrazie</em>),</li>
-                            <li><code>[zła litera]</code> — wpisano inny znak niż oczekiwany,</li>
-                            <li><code>[soft]</code> — błąd wykryty w trybie łagodnym (po pauzie),</li>
-                            <li><code>[za długie]</code> — próba wpisania znaku po zakończeniu wyrazu.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Twardy limit długości</strong> — nie można wpisać więcej znaków niż ma bieżący wyraz.
-                        Próba nadania nadmiarowego znaku natychmiast resetuje wyraz (zamiast rosnącego w nieskończoność
-                        pola).</li>
-                </ul>
-            </li>
-        </ul>
-        <div class="tip">
-            <strong>Wskazówka WPM i Audio:</strong> W <code>⚙ Ustawienia</code> ustawiasz osobno tempo
-            <em>WPM (Dongle + Dekoder)</em> oraz tempo <em>WPM odtwarzania (odsłuch)</em> — dzięki temu możesz nadawać
-            szybko i słuchać wzoru wolniej. Osobne checkboxy pozwalają niezależnie synchronizować dekoder i odtwarzanie
-            z WPM nadawania; po odznaczeniu każdego pojawia się jego osobny suwak.
-            <em>Maks. przerwa między literami</em> ustawia tolerancję dekodera — większa wartość nie wymusza
-            dłuższych przerw w odsłuchu. Suwak opóźnienia tekstu i odpowiedzi (0–15 s) działa w trybie Odbiór i Echo.
-            W trybie Odbiór ustawia czas do ujawnienia tekstu i odpowiedzi po odsłuchu, a w Echo — czas od zakończenia
-            odsłuchu do ujawnienia wzoru. W Echo można nadawać wcześniej, zaraz po dźwięku. Możesz również ustawić limit
-            maksymalnej pauzy w wyrazie oraz dopasować częstotliwość tonu (<code>350–950 Hz</code>). Jeśli na głośniku telefonu dźwięk
-            delikatnie przycicha po pierwszej kropce (systemowy limiter głośnika), zmniejsz suwak <em>Głośność</em> w
-            aplikacji na ok. <code>30–35%</code> i podgłośnij sam telefon przyciskami bocznymi.
+        <div class="callout ok">
+            <span>Zaliczenie następuje automatycznie po nadaniu całego słowa zgodnie z celem. Błąd = powtórka od
+                początku (jeśli włączony reset przy zbyt długiej przerwie).</span>
         </div>
     </div>
 
-    <!-- Tryb Echo -->
-    <div class="card" id="s5">
-        <h2>5. 🎧 Echo — odsłuch i nadawanie</h2>
-        <p>Kliknij <span class="badge">Echo</span>, aby rozpocząć ciągły tryb Echo. Wzór zostanie ukryty, a program
-            odtworzy go telegrafią. Po czasie ustawionym suwakiem             <em>Opóźnienie ujawnienia tekstu / odpowiedzi (RX / Echo)</em>
-            wzór zostanie odsłonięty. W Echo można zacząć nadawać już po zakończeniu dźwięku, bez czekania na jego
-            ujawnienie.</p>
-        <p>Poprawne nadanie zalicza zadanie i automatycznie odtwarza następny wzór. Po błędzie zadanie jest powtarzane.
-            Jeśli włączono <em>Automatycznie przejdź dalej po błędach (Nadawanie)</em>, suwak <em>Liczba błędów</em>
-            określa, po ilu pomyłkach program przejdzie do kolejnego zadania.</p>
-        <p>Po błędzie wzór pozostaje widoczny, a program ponownie go odtwarza. Ukrywa się dopiero po przejściu
-            do nowego zadania. Podczas działania przycisk
-            <strong>Echo</strong> zmienia się w czerwony <strong>STOP</strong>. Kliknij go, aby zatrzymać odtwarzanie
-            i powtarzanie oraz odsłonić wzór. Opóźnienie <code>0 s</code> odsłania go od razu po zakończeniu odsłuchu.</p>
-        <p>Przycisk Echo jest dostępny w lekcjach TX ze wzorem i ukryty w trybie RX oraz <em>Swobodne nadawanie</em>.
-            Statystyki i standardowe zasady zaliczania lekcji działają bez zmian.</p>
-    </div>
+    <!-- ===== 2. Ustawienia ===== -->
+    <div class="card">
+        <h2 id="ustawienia">Ustawienia i panel boczny</h2>
 
-    <!-- 🔧 NOWA SEKCJA: Skróty klawiszowe -->
-    <div class="card" id="s6">
-        <h2>6. Skróty klawiszowe i okna dialogowe</h2>
-        <p>Aplikacja używa nowoczesnych okien dialogowych (zamiast systemowych <code>confirm()</code>). Działają one
-            również z klawiatury:</p>
+        <h3>Dane stacji</h3>
+        <p><strong>Twój znak wywoławczy</strong> — używany w trybach „znaki wywoławcze” i „QSO”. Zapisywany
+            automatycznie w pamięci przeglądarki (localStorage) — podobnie jak pozostałe ustawienia trenera
+            (MIDI, audio, WPM, tryb dongla, tryb lekcji). Dozwolone litery, cyfry i <code>/</code>
+            (np. <code>SQ1KSM/P</code>).</p>
+        <p>W trybie <strong>TX / Nadawanie</strong> frazy QSO używają Twojego wpisanego znaku. W trybie
+            <strong>RX / Odbiór</strong> wszystkie znaki wywoławcze w frazie są losowe i nie zawierają Twojego znaku.
+            Losowe są także imię, miejscowość i lokator — pobierane z dużych pul nazw polskich i zagranicznych.
+        </p>
+        <p><strong>QSO — Wywołanie</strong> rozpoczyna z Tobą jako prowadzącym: nadajesz CQ, odpowiadasz na stację
+            losowego DX, przekazujesz raport RST i wymieniasz imię, QTH oraz lokator.</p>
+        <p><strong>QSO — Nasłuch</strong> rozpoczyna z losowym DX nadającym CQ. Odpowiadasz swoim znakiem, odbierasz
+            raport RST i przekazujesz własne dane QTH i lokatora.</p>
+        <p>W sekcji danych stacji możesz też podać <strong>imię, miejscowość (QTH) i lokator</strong>. Zostaną one
+            użyte w generowanych fragmentach QSO. Wszystkie pola są zapisane lokalnie i można je szybko zmienić bez
+            ponownego uruchamiania aplikacji.</p>
 
-        <table class="keys">
+        <h3>Połączenie MIDI</h3>
+        <ul>
+            <li><strong>Wejście (Odbiór)</strong> — urządzenie, z którego odbierasz zdarzenia Note On/Off.</li>
+            <li><strong>Wyjście (Dongle)</strong> — urządzenie, na które wysyłane są nuty sterujące kluczem.</li>
+            <li><strong>Kanał</strong> — <code>Wszystkie</code> lub konkretny kanał 1–4.</li>
+            <li><strong>Nutowanie Vail</strong> — w trybach kluczera 1–9 dongle wysyła nutę 0, a aplikacja
+                odczytuje kropkę lub kreskę z czasu jej trwania. W trybie Passthrough (0) nuty 1 i 2 oznaczają
+                odpowiednio DIT i DAH. Przełącznik <strong>Odwróć łopatki</strong> wysyła do Vail polecenie
+                MIDI CC#3. W RX nuta 0 jest rozpoznawana po czasie; nuta 1/DIT zatwierdza poprawną, a nuta 2/DAH
+                błędną odpowiedź.</li>
+        </ul>
+
+        <h3>Odsłuch audio (sidetone)</h3>
+        <p>Suwaki <strong>Głośność</strong> i <strong>Ton (Hz)</strong> regulują lokalny odsłuch generowany przez
+            przeglądarkę — niezależnie od dongle'a. Zakres tonu: 300–1000 Hz, domyślnie 700 Hz.</p>
+
+        <h3>Tempo, przerwy i kontrola rytmu</h3>
+        <ul>
+            <li><strong>WPM</strong> — tempo nadawania (5–45). Wpływa też na dekoder, gdy włączona jest
+                synchronizacja.</li>
+            <li><strong>Przerwa między literami (poszerzenie)</strong> — litera jest zatwierdzana po standardowych
+                3 dit; suwak ustawia maksymalną tolerowaną pauzę do następnej litery (3.0–40.0× dit).</li>
+            <li><strong>Resetuj wyraz od nowa przy zbyt długiej przerwie</strong> — jeśli przerwa w środku wyrazu
+                przekroczy limit, wpisany tekst jest czyszczony.</li>
+            <li><strong>Maks. przerwa w wyrazie</strong> — limit przerwy (5–25× dit) przed resetem. Przy odstępach
+                między wyrazami limit jest automatycznie większy. Jeśli ten limit jest mniejszy niż tolerancja
+                dekodera, suwak świeci na pomarańczowo i obowiązuje większa wartość.</li>
+        </ul>
+        <p>Wskaźnik WPM u góry pokazuje dla TX tempo ustawione oraz szacowane tempo efektywne przy maksymalnej
+            tolerancji dekodera i limicie przerwy w wyrazie. To ostrożne przybliżenie zakłada takie pauzy przy
+            każdej literze i między wyrazami; nie mierzy rzeczywistego nadawania. Dla RX tempo efektywne uwzględnia
+            odstępy odtwarzania.</p>
+        <h3>Dźwięk i pomoc w ćwiczeniu</h3>
+        <ul>
+            <li><strong>Dźwięk potwierdzenia</strong> — krótki sygnał po prawidłowej i błędnej odpowiedzi.</li>
+            <li><strong>Łagodny tryb błędów</strong> — nie kończy zadania natychmiast po pierwszym błędzie.</li>
+            <li><strong>Automatycznie przejdź dalej po błędach</strong> — po wskazanej liczbie błędów w trybie
+                nadawania przechodzi do kolejnego zadania.</li>
+            <li><strong>Opóźnienie ujawnienia tekstu / odpowiedzi</strong> — ustawia opóźnienie 0–15 sekund dla
+                odbioru i trybu Echo.</li>
+        </ul>
+        <h3>Osobne tempo i odstępy odtwarzania</h3>
+        <p><strong>Synchronizuj dekoder z WPM nadawania</strong> pozwala używać tego samego tempa w odbiorze i
+            nadawaniu. Po odznaczeniu można ustawić osobne WPM dekodera. Podobnie osobne WPM można ustawić dla
+            odtwarzania wzorów.</p>
+        <p>W opcji <strong>Niestandardowe odstępy odtwarzania</strong> można oddzielnie ustawić odstęp między
+            literami i wyrazami. Dodatkowo w trybie odbioru można włączyć szum tła i dobrać jego poziom albo włączyć
+            QSB, czyli losowe zaniki głośności sygnału do 30–100%, burzowe trzaski radiowe lub QRM z losowymi stacjami w
+            tle.</p>
+        <h3>Losowe zmiany po zaliczeniu zadania (RX / TX)</h3>
+        <p>W ustawieniach możesz niezależnie włączyć losową zmianę <strong>tonu odsłuchu</strong> (do ±50% tonu
+            bazowego) i <strong>tempa nadawania</strong> (do ±40% bazowego WPM). Suwaki określają maksymalne
+            odchylenie, a każda wartość jest losowana niezależnie w tym zakresie. Po poprawnym nadaniu całego
+            zadania nowe parametry zostaną zastosowane do następnego odsłuchu RX lub nadawania TX. Błędna odpowiedź
+            ani ręczne przejście dalej nie zmieniają parametrów. Przy włączonej synchronizacji dekoder dostosowuje się
+            do wylosowanego tempa. Przykład: ton bazowy 600 Hz i odchylenie ±17% daje zakres około 500–700 Hz.</p>
+
+        <h3>Tryby Dongla</h3>
+        <p>Wybór trybu wysyła odpowiednią komendę programową (Program Change) do dongle'a:</p>
+        <table>
             <thead>
                 <tr>
-                    <th>Klawisz</th>
-                    <th>Działanie</th>
+                    <th>Tryb</th>
+                    <th>Program</th>
+                    <th>Opis</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td><code>Enter</code></td>
-                    <td>Potwierdza akcję (np. <em>„Tak, zeruj"</em>, <em>„▶ Start"</em>).</td>
+                    <td>Iambic A</td>
+                    <td>7</td>
+                    <td>Klasyczny iambic — kropka/kreska zależnie od kolejności wciśnięcia.</td>
                 </tr>
                 <tr>
-                    <td><code>Esc</code></td>
-                    <td>Anuluje i zamyka okno (bezpieczne wyjście).</td>
+                    <td>Iambic B</td>
+                    <td>8</td>
+                    <td>Iambic z pamięcią — domyślny, najczęściej używany.</td>
                 </tr>
                 <tr>
-                    <td><code>Tab</code> / <code>Shift+Tab</code></td>
-                    <td>Przełącza między przyciskami w oknie.</td>
+                    <td>Ultimatic</td>
+                    <td>6</td>
+                    <td>Bez pamięci — element kończy się po zwolnieniu klucza.</td>
                 </tr>
                 <tr>
-                    <td>Klik w tło</td>
-                    <td>Zamyka okno (równoważne anulowaniu).</td>
+                    <td>Bug</td>
+                    <td>2</td>
+                    <td>Kropki automatyczne, kreski ręczne.</td>
+                </tr>
+                <tr>
+                    <td>Straight Key</td>
+                    <td>1</td>
+                    <td>Zwykły klucz — bez automatycznego formatowania.</td>
                 </tr>
             </tbody>
         </table>
 
-        <h3>Kiedy pojawia się okno potwierdzenia?</h3>
+        <h3>Synchronizacja dekodera</h3>
+        <p>Gdy <strong>Synchronizuj dekoder z WPM</strong> jest zaznaczone, dekoder używa tego samego tempa co
+            nadawanie. Odznacz, aby ustawić osobne WPM dekodera (przydatne, gdy ćwiczysz odbiór ze słuchu na innym
+            tempie).</p>
+
+        <h3>Zdarzenia MIDI (debug)</h3>
+        <p>Podgląd na żywo zdarzeń Note On/Off z dongle'a — pomocny przy diagnozie połączenia i numerów nut.</p>
+    </div>
+
+    <!-- ===== 3. Tryby lekcji ===== -->
+    <div class="card">
+        <h2 id="tryby-lekcji">Tryby lekcji</h2>
+
+        <h3>Tryb RX i TX</h3>
+        <p>W polu <strong>Tryb</strong> wybierz <strong>RX (odbiór)</strong>, aby odsłuchiwać kod i rozpoznawać znaki,
+            albo <strong>TX (nadawanie)</strong>, aby samodzielnie nadawać wskazany wzorzec kluczem lub dongle'em.
+            W trybie odbioru odpowiedź można ocenić przyciskami <strong>Dobrze</strong> i <strong>Źle</strong>;
+            klawisz <kbd>Enter</kbd> zatwierdza odpowiedź jako dobrą.</p>
+
+        <h3>Metoda Kocha</h3>
+        <p>20 lekcji, po 2 znaki każda. Ćwiczysz pary znaków w ustalonej kolejności — najpierw <code>K M</code>, potem
+            <code>R S</code> itd.
+        </p>
         <ul>
-            <li><strong>🔄 Zeruj liczniki</strong> — tylko jeśli są jakieś statystyki do wyzerowania (w przeciwnym
-                razie pojawia się krótki komunikat <em>„Liczniki są już wyzerowane."</em>).</li>
-            <li><strong>Powtórz</strong> — tylko jeśli wpisano już jakiś tekst (w przeciwnym razie działa od razu).
-            </li>
-            <li><strong>Wczytanie pliku z polskimi literami lub kropkami/przecinkami</strong> — pyta, czy zamienić /
-                usunąć znaki przed ćwiczeniem.</li>
+            <li><strong>Tylko nowe znaki</strong> — losuje wyłącznie znaki z bieżącej pary.</li>
+            <li><strong>Ze wszystkimi poprzednimi</strong> — 50% szans na znak z bieżącej pary, 50% z całego
+                wcześniejszego materiału.</li>
         </ul>
-        <p>Domyślnie fokus ustawiony jest na przycisku <strong>Anuluj</strong> — przypadkowe <code>Enter</code> nie
-            skasuje statystyk.</p>
+        <div class="callout info">
+            <span>Zalecana kolejność: opanuj parę do ~90% skuteczności, zanim przejdziesz do kolejnej lekcji.</span>
+        </div>
+
+        <h3>Znaki wywoławcze</h3>
+        <p>Generator tworzy realistyczne znaki wywoławcze (prefiksy SP, SQ, DL, K, W, F itd.) o wybranej długości:
+            1–10 znaków. Do znaku można losowo dodać <code>/P</code>, <code>/QRP</code>, <code>/MM</code>,
+            prefiks lub znak zapytania.</p>
+
+        <h3>QSO</h3>
+        <p>Losowe, krótkie fragmenty łączności z Twoim znakiem wywoławczym: wywołania CQ, raporty RST, wymiana
+            numerów, zakończenia 73. Świetne do ćwiczenia płynności i słuchania całych fraz.</p>
+
+        <h3>Losowe znaki (litery + cyfry)</h3>
+        <p>Grupy o wybranej długości złożone z liter A–Z i cyfr 0–9. Dobry trening mieszany.</p>
+
+        <h3>Tylko litery (A–Z)</h3>
+        <p>Jak wyżej, ale bez cyfr — dla początkujących.</p>
+
+        <h3>Tylko cyfry (0–9)</h3>
+        <p>Trening grup liczbowych bez liter, np. podczas ćwiczenia raportów RST, numerów i progów czasowych.</p>
+
+        <h3>Skróty i kody operatorów</h3>
+        <p>Ćwiczenie popularnych i rzadziej używanych skrótów, m.in. kody Q (QSO, QTH, QRP), kody literowe
+            (<code>CQ</code>, <code>DE</code>, <code>73</code>) oraz inne skróty radiowe. Dostępny jest wybór kategorii
+            i częstości występowania.</p>
+
+        <h3>Własny plik (.txt / .csv)</h3>
+        <p>Wczytaj listę słów lub fraz (jedna na linię, albo rozdzielone <code>;</code> / <code>|</code>). Przy
+            wczytywaniu możesz:</p>
+        <ul>
+            <li>zamienić polskie znaki (Ą Ć Ę Ł Ń Ó Ś Ź Ż) na ich odpowiedniki ASCII,</li>
+            <li>usunąć kropki i przecinki z tekstu.</li>
+            <li>załadować treść z pliku albo wkleić ją ze schowka.</li>
+        </ul>
+        <p>Długie frazy (powyżej 20 znaków) są automatycznie dzielone na kawałki. Wybierz kolejność <em>Losowo</em>
+            lub <em>Po kolei</em>.</p>
+
+        <h3>Swobodne nadawanie</h3>
+        <p>Dekoder działa na żywo — nadajesz dowolny tekst, a aplikacja pokazuje rozpoznane znaki. Przycisk
+            <strong>Następny</strong> zmienia się w <strong>Wyczyść</strong>.
+        </p>
+
+        <h3>Przyciski akcji</h3>
+        <ul>
+            <li><strong>Następny</strong> — losuje nowe słowo docelowe.</li>
+            <li><strong>Start</strong> — rozpoczyna ćwiczenie odbioru i pokazuje odliczanie.</li>
+            <li><strong>Echo</strong> — odtwarza wzorzec, po czym pozwala nadać go własnym kluczem i porównać z celem.
+            </li>
+            <li><strong>Odsłuchaj wzór</strong> — odtwarza aktualne słowo docelowe dźwiękiem (sidetone). Kliknięcie
+                ponownie zatrzymuje odtwarzanie.</li>
+            <li><strong>Powtórz bieżący</strong> — czyści wpisany tekst, zostawia to samo słowo docelowe.</li>
+            <li><strong>Zeruj liczniki</strong> — kasuje bieżące zaliczenia i błędy po potwierdzeniu.</li>
+            <li><strong>Pełny ekran</strong> — tryb pełnoekranowy dla lepszej widoczności.</li>
+        </ul>
     </div>
 
-    <!-- 🔧 NOWA SEKCJA: Rozwiązywanie problemów -->
-    <div class="card" id="s7">
-        <h2>7. Rozwiązywanie problemów</h2>
-
-        <div class="faq-q">Nie słyszę dźwięku (sidetone).</div>
-        <div class="faq-a">Kliknij czerwony przycisk <span class="badge badge-err">🔇 Włącz dźwięk</span> na górze
-            strony. Przeglądarki wymagają interakcji użytkownika, żeby odblokować audio. Sprawdź też suwak
-            <em>Głośność</em> w <code>⚙ Ustawienia</code> oraz głośność systemową.
-        </div>
-
-        <div class="faq-q">MIDI nie wykrywa dongla.</div>
-        <div class="faq-a">Sprawdź, czy dongle jest podłączony <strong>przed</strong> otwarciem strony (lub odśwież
-            stronę po podłączeniu). Upewnij się, że używasz Chrome / Edge / Opery (Firefox i Safari nie obsługują
-            Web MIDI). W <code>⚙ Ustawienia</code> sprawdź, czy w polach <em>Wejście</em> i <em>Wyjście</em> widać
-            nazwę dongla.</div>
-
-        <div class="faq-q">Dekoder nie rozpoznaje liter — same <code>¤</code>.</div>
-        <div class="faq-a">Najczęściej to zbyt wolne lub zbyt szybkie tempo nadawania względem ustawionego WPM.
-            Zwiększ lub zmniejsz suwak <em>WPM</em> albo poluzuj <em>Przerwę między literami</em> (np. na
-            <code>4.0x dit</code>). Sprawdź też, czy w <code>⚙ Ustawienia</code> wybrany jest właściwy tryb dongla
-            (Iambic A/B, Ultimatic, Bug, Straight Key).
-        </div>
-
-        <div class="faq-q">Przycisk <code>Echo</code> nie reaguje.</div>
-        <div class="faq-a">Sprawdź, czy nie jesteś w trybie <em>Swobodne nadawanie</em> — w tym trybie przycisk jest
-            ukryty (bo nie ma wzorca do nadania). Zmień tryb lekcji na inny (np. <em>Znaki wywoławcze</em>), a
-            przycisk wróci.</div>
-
-        <div class="faq-q">W trybie Echo nic nie słyszę.</div>
-        <div class="faq-a">Kliknij <span class="badge badge-err">🔇 Włącz dźwięk</span> na górze strony. Odtwarzanie
-            wymaga odblokowanego audio (przeglądarka blokuje dźwięk do pierwszego kliknięcia).</div>
-
-        <div class="faq-q">Kiedy mogę zacząć nadawać po odsłuchu Echo?</div>
-        <div class="faq-a">Nadawać można od razu po zakończeniu odsłuchu. Suwak <em>Opóźnienie ujawnienia tekstu /
-                odpowiedzi (RX / Echo)</em> określa tylko, kiedy pojawi się wzór.
-        </div>
-
-        <div class="faq-q">Przycisk <code>⛶ Pełny ekran</code> nie działa na iPhone.</div>
-        <div class="faq-a">Safari na iOS nie wspiera Fullscreen API dla elementów HTML. Przycisk zadziała na
-            Chrome/Edge/Opera na desktopie i Androidzie. Na iPhone pozostaje tryb <code>focus-mode</code> (bez
-            systemowego fullscreen) — ekran i tak jest „czysty".</div>
-
-        <div class="faq-q">Dźwięk przycicha po pierwszej kropce (telefon).</div>
-        <div class="faq-a">To systemowy limiter głośności głośnika telefonu. Zmniejsz suwak <em>Głośność</em> w
-            aplikacji do ok. <code>30–35%</code> i podgłośnij telefon przyciskami bocznymi. Albo użyj słuchawek.
-        </div>
-
-        <div class="faq-q">Zniknęły statystyki / ustawienia.</div>
-        <div class="faq-a">Statystyki (<code>Zaliczone</code> / <code>Błędy</code>) resetują się po odświeżeniu
-            strony — nie są zapisywane. Ustawienia (WPM, głośność, ton, tryb dongla, dane stacji) <strong>są
-                zapisywane</strong> w <code>localStorage</code> i wracają po odświeżeniu. Jeśli zniknęły — sprawdź,
-            czy przeglądarka nie czyści danych witryny przy zamykaniu.</div>
+    <!-- ===== 4. Skróty klawiszowe ===== -->
+    <div class="card">
+        <h2 id="skroty">Skróty klawiszowe</h2>
+        <ul>
+            <li><kbd>Enter</kbd> — w polu znaku wywoławczego zatwierdza i zapisuje; w trybie odbioru oznacza bieżącą
+                odpowiedź jako dobrą.</li>
+            <li><kbd>Esc</kbd> — zamyka panel ustawień (jeśli otwarty).</li>
+            <li>Klawisze klucza (np. <kbd>.</kbd> / <kbd>-</kbd> lub przyciski dongle'a) — zależnie od konfiguracji
+                sprzętowej.</li>
+        </ul>
+        <p style="font-size:.85rem;">Uwaga: skróty zależą od tego, czy fokus jest w polu tekstowym, czy poza nim.</p>
     </div>
-    <h2 id="s8">8. Tabela kodów CW</h2>
-    <p>Zestawienie znaków obsługiwanych przez dekoder i generator (zgodne z sekwencją Metody Kocha oraz znakami
-        specjalnymi QSO):</p>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Znak</th>
-                <th>Kod CW</th>
-                <th>Znak</th>
-                <th>Kod CW</th>
-                <th>Znak</th>
-                <th>Kod CW</th>
-                <th>Znak</th>
-                <th>Kod CW</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>A</strong></td>
-                <td>· −</td>
-                <td><strong>N</strong></td>
-                <td>− ·</td>
-                <td><strong>0 (Ø)</strong></td>
-                <td>− − − − −</td>
-                <td><strong>.</strong></td>
-                <td>· − · − · −</td>
-            </tr>
-            <tr>
-                <td><strong>B</strong></td>
-                <td>− · · ·</td>
-                <td><strong>O</strong></td>
-                <td>− − −</td>
-                <td><strong>1</strong></td>
-                <td>· − − − −</td>
-                <td><strong>,</strong></td>
-                <td>− − · · − −</td>
-            </tr>
-            <tr>
-                <td><strong>C</strong></td>
-                <td>− · − ·</td>
-                <td><strong>P</strong></td>
-                <td>· − − ·</td>
-                <td><strong>2</strong></td>
-                <td>· · − − −</td>
-                <td><strong>?</strong></td>
-                <td>· · − − · ·</td>
-            </tr>
-            <tr>
-                <td><strong>D</strong></td>
-                <td>− · ·</td>
-                <td><strong>Q</strong></td>
-                <td>− − · −</td>
-                <td><strong>3</strong></td>
-                <td>· · · − −</td>
-                <td><strong>/</strong></td>
-                <td>− · · − ·</td>
-            </tr>
-            <tr>
-                <td><strong>E</strong></td>
-                <td>·</td>
-                <td><strong>R</strong></td>
-                <td>· − ·</td>
-                <td><strong>4</strong></td>
-                <td>· · · · −</td>
-                <td><strong>=</strong></td>
-                <td>− · · · −</td>
-            </tr>
-            <tr>
-                <td><strong>F</strong></td>
-                <td>· · − ·</td>
-                <td><strong>S</strong></td>
-                <td>· · ·</td>
-                <td><strong>5</strong></td>
-                <td>· · · · ·</td>
-                <td><strong>&lt;AR&gt;</strong></td>
-                <td>· − · − ·</td>
-            </tr>
-            <tr>
-                <td><strong>G</strong></td>
-                <td>− − ·</td>
-                <td><strong>T</strong></td>
-                <td>−</td>
-                <td><strong>6</strong></td>
-                <td>− · · · ·</td>
-                <td><strong>&lt;SK&gt;</strong></td>
-                <td>· · · − · −</td>
-            </tr>
-            <tr>
-                <td><strong>H</strong></td>
-                <td>· · · ·</td>
-                <td><strong>U</strong></td>
-                <td>· · −</td>
-                <td><strong>7</strong></td>
-                <td>− − · · ·</td>
-                <td><strong>Ą</strong></td>
-                <td>· − · −</td>
-            </tr>
-            <tr>
-                <td><strong>I</strong></td>
-                <td>· ·</td>
-                <td><strong>V</strong></td>
-                <td>· · · −</td>
-                <td><strong>8</strong></td>
-                <td>− − − · ·</td>
-                <td><strong>Ć</strong></td>
-                <td>− · − · ·</td>
-            </tr>
-            <tr>
-                <td><strong>J</strong></td>
-                <td>· − − −</td>
-                <td><strong>W</strong></td>
-                <td>· − −</td>
-                <td><strong>9</strong></td>
-                <td>− − − − ·</td>
-                <td><strong>Ę</strong></td>
-                <td>· · − · ·</td>
-            </tr>
-            <tr>
-                <td><strong>K</strong></td>
-                <td>− · −</td>
-                <td><strong>X</strong></td>
-                <td>− · · −</td>
-                <td><strong>Ł</strong></td>
-                <td>· − · · −</td>
-                <td><strong>Ń</strong></td>
-                <td>− − · − −</td>
-            </tr>
-            <tr>
-                <td><strong>L</strong></td>
-                <td>· − · ·</td>
-                <td><strong>Y</strong></td>
-                <td>− · − −</td>
-                <td><strong>Ó</strong></td>
-                <td>− − − ·</td>
-                <td><strong>Ś</strong></td>
-                <td>· · · − · · ·</td>
-            </tr>
-            <tr>
-                <td><strong>M</strong></td>
-                <td>− −</td>
-                <td><strong>Z</strong></td>
-                <td>− − · ·</td>
-                <td><strong>Ź</strong></td>
-                <td>− − · · − ·</td>
-                <td><strong>Ż</strong></td>
-                <td>− − · · −</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- ===== 5. Tabela znaków ===== -->
+    <div class="card">
+        <h2 id="tabela">Tabela znaków Morse'a</h2>
+        <p>Przydatna ściąga — kropka <span class="morse-sym">·</span>, kreska <span class="morse-sym">−</span>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Znak</th>
+                    <th>Kod</th>
+                    <th>Znak</th>
+                    <th>Kod</th>
+                    <th>Znak</th>
+                    <th>Kod</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A</td>
+                    <td class="morse-sym">·−</td>
+                    <td>B</td>
+                    <td class="morse-sym">−···</td>
+                    <td>C</td>
+                    <td class="morse-sym">−·−·</td>
+                </tr>
+                <tr>
+                    <td>D</td>
+                    <td class="morse-sym">−··</td>
+                    <td>E</td>
+                    <td class="morse-sym">·</td>
+                    <td>F</td>
+                    <td class="morse-sym">··−·</td>
+                </tr>
+                <tr>
+                    <td>G</td>
+                    <td class="morse-sym">−−·</td>
+                    <td>H</td>
+                    <td class="morse-sym">····</td>
+                    <td>I</td>
+                    <td class="morse-sym">··</td>
+                </tr>
+                <tr>
+                    <td>J</td>
+                    <td class="morse-sym">·−−−</td>
+                    <td>K</td>
+                    <td class="morse-sym">−·−</td>
+                    <td>L</td>
+                    <td class="morse-sym">·−··</td>
+                </tr>
+                <tr>
+                    <td>M</td>
+                    <td class="morse-sym">−−</td>
+                    <td>N</td>
+                    <td class="morse-sym">−·</td>
+                    <td>O</td>
+                    <td class="morse-sym">−−−</td>
+                </tr>
+                <tr>
+                    <td>P</td>
+                    <td class="morse-sym">·−−·</td>
+                    <td>Q</td>
+                    <td class="morse-sym">−−·−</td>
+                    <td>R</td>
+                    <td class="morse-sym">·−·</td>
+                </tr>
+                <tr>
+                    <td>S</td>
+                    <td class="morse-sym">···</td>
+                    <td>T</td>
+                    <td class="morse-sym">−</td>
+                    <td>U</td>
+                    <td class="morse-sym">··−</td>
+                </tr>
+                <tr>
+                    <td>V</td>
+                    <td class="morse-sym">···−</td>
+                    <td>W</td>
+                    <td class="morse-sym">·−−</td>
+                    <td>X</td>
+                    <td class="morse-sym">−··−</td>
+                </tr>
+                <tr>
+                    <td>Y</td>
+                    <td class="morse-sym">−·−−</td>
+                    <td>Z</td>
+                    <td class="morse-sym">−−··</td>
+                    <td>0</td>
+                    <td class="morse-sym">−−−−−</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td class="morse-sym">·−−−−</td>
+                    <td>2</td>
+                    <td class="morse-sym">··−−−</td>
+                    <td>3</td>
+                    <td class="morse-sym">···−−</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td class="morse-sym">····−</td>
+                    <td>5</td>
+                    <td class="morse-sym">·····</td>
+                    <td>6</td>
+                    <td class="morse-sym">−····</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td class="morse-sym">−−···</td>
+                    <td>8</td>
+                    <td class="morse-sym">−−−··</td>
+                    <td>9</td>
+                    <td class="morse-sym">−−−−·</td>
+                </tr>
+                <tr>
+                    <td>/</td>
+                    <td class="morse-sym">−··−·</td>
+                    <td>=</td>
+                    <td class="morse-sym">−···−</td>
+                    <td>?</td>
+                    <td class="morse-sym">··−−··</td>
+                </tr>
+                <tr>
+                    <td>&lt;SK&gt</td>
+                    <td class="morse-sym">···−·−</td>
+                    <td>&lt;AR&gt</td>
+                    <td class="morse-sym">·−·−·</td>
+                    <td>&lt;KA&gt</td>
+                    <td class="morse-sym">−·−·−</td>
+                </tr>
+                <tr>
+                    <td>&lt;KN&gt</td>
+                    <td class="morse-sym">−·−−·</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-    <footer>
-        <hr>
-        <p>Trener Telegrafii CW (MIDI) by SQ1KSM</p>
+    <!-- ===== 6. FAQ ===== -->
+    <div class="card">
+        <h2 id="faq">Częste pytania</h2>
+
+        <details>
+            <summary>Nie słyszę dźwięku (sidetone).</summary>
+            <div class="answer">
+                <p>Kliknij czerwony przycisk <strong>Włącz dźwięk</strong> na górze strony. Przeglądarki wymagają
+                    interakcji użytkownika, żeby odblokować audio. Sprawdź też suwak <em>Głośność</em> w
+                    <strong>Ustawienia</strong> oraz głośność systemową.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>MIDI nie wykrywa dongla.</summary>
+            <div class="answer">
+                <p>Sprawdź, czy dongle jest podłączony <em>przed</em> otwarciem strony (lub odśwież stronę po
+                    podłączeniu). Upewnij się, że używasz <strong>Chrome / Edge / Opery</strong> — Firefox i Safari
+                    nie obsługują Web MIDI. W <strong>Ustawienia</strong> sprawdź, czy w polach <em>Wejście</em> i
+                    <em>Wyjście</em> widać nazwę dongla.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Dekoder nie rozpoznaje liter — same „¤”.</summary>
+            <div class="answer">
+                <p>Najczęściej to zbyt wolne lub zbyt szybkie tempo nadawania względem ustawionego WPM. Zwiększ lub
+                    zmniejsz suwak <strong>WPM</strong> albo poluzuj <strong>Przerwę między literami</strong> (np. na
+                    <code>4.0x dit</code>). Sprawdź też, czy w <strong>Ustawienia</strong> wybrany jest właściwy tryb
+                    dongla (Iambic A/B, Ultimatic, Bug, Straight Key).
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Przycisk Echo nie reaguje.</summary>
+            <div class="answer">
+                <p>Sprawdź, czy nie jesteś w trybie <strong>Swobodne nadawanie</strong> — w tym trybie przycisk jest
+                    ukryty (bo nie ma wzorca do nadania). Zmień tryb lekcji na inny (np. Znaki wywoławcze), a przycisk
+                    wróci.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>W trybie Echo nic nie słyszę.</summary>
+            <div class="answer">
+                <p>Kliknij <strong>Włącz dźwięk</strong> na górze strony. Odtwarzanie wymaga odblokowanego audio
+                    (przeglądarka blokuje dźwięk do pierwszego kliknięcia).</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Kiedy mogę zacząć nadawać po odsłuchu Echo?</summary>
+            <div class="answer">
+                <p>Nadawać można od razu po zakończeniu odsłuchu. Suwak <strong>Opóźnienie ujawnienia tekstu /
+                        odpowiedzi (RX / Echo)</strong> określa tylko, kiedy pojawi się wzór.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Przycisk Pełny ekran nie działa na iPhone.</summary>
+            <div class="answer">
+                <p>Safari na iOS nie wspiera Fullscreen API dla elementów HTML. Przycisk zadziała na
+                    Chrome/Edge/Opera na desktopie i Androidzie. Na iPhone pozostaje tryb focus-mode (bez systemowego
+                    fullscreen) — ekran i tak jest „czysty”.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Dźwięk przycicha po pierwszej kropce (telefon).</summary>
+            <div class="answer">
+                <p>To systemowy limiter głośności głośnika telefonu. Zmniejsz suwak <em>Głośność</em> w aplikacji do
+                    ok. 30–35% i podgłośnij telefon przyciskami bocznymi. Albo użyj słuchawek.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Zniknęły statystyki / ustawienia.</summary>
+            <div class="answer">
+                <p>Statystyki (Zaliczone / Błędy) resetują się po odświeżeniu strony — nie są zapisywane. Ustawienia
+                    (WPM, głośność, ton, tryb dongla, dane stacji) są zapisywane w <code>localStorage</code> i wracają
+                    po odświeżeniu. Jeśli zniknęły — sprawdź, czy przeglądarka nie czyści danych witryny przy
+                    zamykaniu.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Czy dane są gdzieś wysyłane?</summary>
+            <div class="answer">
+                <p>Nie. Cała aplikacja działa w przeglądarce — żadne dane nie opuszczają Twojego komputera
+                    (brak backendu, brak telemetrii).</p>
+                <p>Lokalnie, wyłącznie w pamięci przeglądarki (<code>localStorage</code>), zapisywane są:</p>
+                <ul>
+                    <li><strong>Twój znak wywoławczy</strong> — do trybów „znaki wywoławcze” i „QSO”,</li>
+                    <li><strong>dane łączności</strong> — imię, QTH i lokator,</li>
+                    <li><strong>ustawienia MIDI</strong> — wejście/wyjście, kanał, obsługa dowolnej nuty i odwracanie
+                        łopatek,
+                    </li>
+                    <li><strong>ustawienia audio</strong> — głośność i ton (Hz),</li>
+                    <li><strong>tempo i przerwy</strong> — WPM, poszerzenie liter, limit przerwy, reset przy zbyt
+                        długiej przerwie,</li>
+                    <li><strong>tryb dongla</strong> (Iambic A/B, Ultimatic, Bug, Straight Key) i synchronizacja
+                        dekodera,</li>
+                    <li><strong>tryb lekcji</strong> — typ lekcji, długość, ustawienia Kocha, kolejność pliku.</li>
+                </ul>
+                <p><strong>Statystyki (Zaliczone / Błędy) nie są zapisywane</strong> — resetują się po odświeżeniu
+                    strony.</p>
+                <p>Możesz to wyczyścić w każdej chwili: <em>Ustawienia witryny &rarr; Dane witryn</em> w przeglądarce
+                    (lub <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Del</kbd> &rarr; „Dane witryn”). Wczytany plik lekcji
+                    (<code>.txt</code>/<code>.csv</code>) jest trzymany tylko w pamięci sesji — nie jest zapisywany.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Jak wczytać własny plik z listą słów?</summary>
+            <div class="answer">
+                <p>W trybie <strong>Własny plik</strong> kliknij <strong>Wczytaj plik</strong> i wybierz plik
+                    <code>.txt</code> lub <code>.csv</code>. Każda linia (lub fragment rozdzielony <code>;</code> /
+                    <code>|</code>) to jedno słowo/fraza. Przy wczytywaniu zdecydujesz, czy zamieniać polskie znaki i
+                    usuwać kropki/przecinki.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>Jak zmienić długość grup w lekcji?</summary>
+            <div class="answer">
+                <p>W panelu lekcji użyj suwaka <strong>Długość</strong> (1–10 znaków). Dla trybów QSO i własnego pliku
+                    opcja jest ukryta — tam długość wynika z treści frazy lub pliku.</p>
+            </div>
+        </details>
+    </div>
+
+    <!-- ===== 7. Ściąga trybów ===== -->
+    <div class="card">
+        <h2 id="sciaga">Ściąga: tryb lekcji &rarr; co ćwiczysz</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tryb</th>
+                    <th>Materiał</th>
+                    <th>Dla kogo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Koch</td>
+                    <td>Pary znaków (20 lekcji)</td>
+                    <td>Systematyczna nauka od zera</td>
+                </tr>
+                <tr>
+                    <td>Znaki wywoławcze</td>
+                    <td>Realistyczne callsigny</td>
+                    <td>Przygotowanie do pracy w eterze</td>
+                </tr>
+                <tr>
+                    <td>QSO</td>
+                    <td>Fragmenty łączności</td>
+                    <td>Płynność i słuchanie fraz</td>
+                </tr>
+                <tr>
+                    <td>Losowe znaki</td>
+                    <td>Litery + cyfry</td>
+                    <td>Trening mieszany</td>
+                </tr>
+                <tr>
+                    <td>Tylko litery</td>
+                    <td>A–Z</td>
+                    <td>Początkujący</td>
+                </tr>
+                <tr>
+                    <td>Tylko cyfry</td>
+                    <td>0–9</td>
+                    <td>Raporty RST i grupy liczbowe</td>
+                </tr>
+                <tr>
+                    <td>Skróty</td>
+                    <td>Kody Q i skróty operatorów</td>
+                    <td>Nauka języka łączności</td>
+                </tr>
+                <tr>
+                    <td>Własny plik</td>
+                    <td>Twoja lista</td>
+                    <td>Praca z własnym materiałem</td>
+                </tr>
+                <tr>
+                    <td>Swobodne nadawanie</td>
+                    <td>Dowolny tekst</td>
+                    <td>Test dekodera i klucza</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="callout ok">
+        <span><strong>Życzę powodzenia i wytrwałości!</strong> Systematyczna praktyka po 10–15 minut dziennie przynosi
+            lepsze efekty niż długie, sporadyczne sesje. Do zobaczenia w eterze — 73! — SQ1KSM</span>
+    </div>
+
+    <!-- ===== Stopka ===== -->
+    <footer class="site-footer">
+        <div class="disclaimer" role="note">
+            Program udostępniany jest w formie „tak jak jest” (as-is), bez gwarancji.<br>
+            Korzystasz z niego na własną odpowiedzialność.
+        </div>
+        <p class="meta">Trener Telegrafii CW · Sławek SQ1KSM · 73!</p>
     </footer>
 
+    <a href="#" class="fab" title="Na górę">&uarr;</a>
+
+    <script>
+        const returnLink = document.getElementById("return-to-trainer");
+        if (returnLink) {
+            returnLink.addEventListener("click", event => {
+                if (!window.opener || window.opener.closed) return;
+                event.preventDefault();
+                window.opener.focus();
+                window.close();
+            });
+        }
+
+        (function () {
+            const links = Array.from(document.querySelectorAll('.toc a'));
+            const targets = links
+                .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+                .filter(Boolean);
+
+            function setActive(id) {
+                links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+            }
+
+            if ('IntersectionObserver' in window && targets.length) {
+                const visible = new Map();
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) visible.set(e.target.id, e.intersectionRatio);
+                        else visible.delete(e.target.id);
+                    });
+                    if (visible.size) {
+                        const best = [...visible.entries()]
+                            .sort((a, b) => b[1] - a[1])[0][0];
+                        setActive(best);
+                    }
+                }, {
+                    rootMargin: '-90px 0px -55% 0px',
+                    threshold: [0, 0.25, 0.5, 0.75, 1]
+                });
+                targets.forEach(t => io.observe(t));
+            } else {
+                const onScroll = () => {
+                    const y = window.scrollY + 120;
+                    let current = targets[0] && targets[0].id;
+                    for (const t of targets) if (t.offsetTop <= y) current = t.id;
+                    if (current) setActive(current);
+                };
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+            }
+        })();
+    </script>
 </body>
 
 </html>

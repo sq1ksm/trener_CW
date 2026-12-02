@@ -8,19 +8,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Trener CW" />
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="manifest.json?v=441">
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Trener Telegrafii CW by SQ1KSM | v2</title>
-    <link rel="stylesheet" href="style.css?v=50">
+    <title>Trener Telegrafii CW by SQ1KSM | v4</title>
+    <link rel="stylesheet" href="style.css?v=4.24">
 </head>
 
 <body>
-    <!-- 🔧 KONTROLA PRZEGLĄDARKI -->
-    <!-- Komunikat o braku obsługi Web MIDI API (domyślnie ukryty) -->
-    <div id="midi-warning-overlay" style="display: none;">
+    <!-- Ostrzeżenie o braku Web MIDI. -->
+    <div id="midi-warning-overlay" class="is-hidden">
         <div class="midi-warning-box">
             <h2>⚠️ Przeglądarka nie obsługuje Web MIDI API</h2>
             <p>Twoja obecna przeglądarka nie pozwala na obsługę klucza telegraficznego przez USB/MIDI (część funkcji
@@ -39,144 +38,93 @@
         </div>
     </div>
 
-    <style>
-        #midi-warning-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-
-        .midi-warning-box {
-            background: #1e2229;
-            color: #f1f5f9;
-            border: 2px solid #f59e0b;
-            border-radius: 10px;
-            max-width: 520px;
-            padding: 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-
-        .midi-warning-box h2 {
-            margin-top: 0;
-            color: #fbbf24;
-            font-size: 1.25rem;
-        }
-
-        .midi-warning-box ul {
-            margin: 12px 0;
-            padding-left: 20px;
-            line-height: 1.6;
-        }
-
-        .midi-warning-box .small-note {
-            font-size: 0.85rem;
-            color: #94a3b8;
-        }
-
-        #close-midi-warning {
-            margin-top: 14px;
-            width: 100%;
-            padding: 10px 16px;
-            background: #f59e0b;
-            color: #111827;
-            font-weight: 600;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        #close-midi-warning:hover {
-            background: #fbbf24;
-        }
-    </style>
-
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // 1. Sprawdzenie czy przeglądarka obsługuje Web MIDI API oraz czy strona działa w bezpiecznym kontekście (HTTPS / localhost)
+            // Sprawdzenie obsługi Web MIDI i HTTPS.
             const isWebMidiSupported = typeof navigator !== "undefined" && typeof navigator.requestMIDIAccess === "function";
-            const isSecure = window.isSecureContext; // Web MIDI wymaga HTTPS lub localhost
+            const isSecure = window.isSecureContext; // Wymagane HTTPS lub localhost.
 
             if (!isWebMidiSupported || !isSecure) {
                 const overlay = document.getElementById("midi-warning-overlay");
                 const closeBtn = document.getElementById("close-midi-warning");
 
                 if (overlay) {
-                    overlay.style.display = "flex";
+                    overlay.classList.remove("is-hidden");
                 }
 
                 if (closeBtn) {
                     closeBtn.addEventListener("click", () => {
-                        overlay.style.display = "none";
+                        overlay.classList.add("is-hidden");
                     });
                 }
             }
         });
     </script>
+    <!-- Koniec ostrzeżenia Web MIDI. -->
 
-
-    <!-- 🔧 KONIEC - KONTROLA PRZEGLĄDARKI -->
-
-
+    <!-- Pasek główny aplikacji. -->
     <div class="topbar">
-        <h1>Trener Telegrafii CW <span class="topbar-brand-credit">by SQ1KSM | v2</span></h1>
-        <div class="topbar-utility-actions">
-                <div class="topbar-action-slot topbar-action-slot-install">
-                    <button id="install-app-btn" class="install-btn m3-btn m3-btn-filled m3-btn-compact"
-                        type="button" hidden>Zainstaluj</button>
-                </div>
-                <div class="topbar-action-slot topbar-action-slot-audio">
-                    <button id="unlock-audio-btn" class="m3-btn m3-btn-outlined m3-btn-compact">Włącz dźwięk</button>
-                </div>
-                <!-- Material Design 3: Filled Button (Ustawienia) -->
-                <button id="toggle-settings-btn" type="button" class="m3-btn m3-btn-filled topbar-settings-icon"
-                    aria-label="Ustawienia" title="Ustawienia">
-                    <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-                    </svg>
-                </button>
+        <div class="topbar-brand">
+            <img class="topbar-logo" src="logo.svg?v=2" alt="Logo Trenera Telegrafii CW" width="60" height="60">
+            <div class="topbar-brand-copy">
+                <h1>Trener Telegrafii CW <span class="topbar-brand-credit">by SQ1KSM | v4</span></h1>
+                <span id="quick-wpm-badge" class="topbar-wpm-badge"
+                    title="TX: tempo nadawania; RX: tempo znaków / efektywne tempo z uwzględnieniem przerw.">TX-20,
+                    RX-20/20
+                    WPM</span>
+            </div>
         </div>
-        <span id="quick-wpm-badge" class="topbar-wpm-badge"
-            title="TX: tempo nadawania; RX: tempo znaków / efektywne tempo z uwzględnieniem przerw.">TX-20, RX-20/20 WPM</span>
+        <div class="topbar-utility-actions">
+            <div class="topbar-action-slot topbar-action-slot-install">
+                <button id="install-app-btn" class="install-btn m3-btn m3-btn-filled m3-btn-compact" type="button"
+                    hidden>Zainstaluj</button>
+            </div>
+            <div class="topbar-action-slot topbar-action-slot-audio">
+                <button id="unlock-audio-btn" class="m3-btn m3-btn-outlined m3-btn-compact">Włącz dźwięk</button>
+            </div>
+            <!-- Przycisk ustawień. -->
+            <button id="toggle-settings-btn" type="button" class="m3-btn m3-btn-filled topbar-settings-icon"
+                aria-label="Ustawienia" title="Ustawienia">
+                <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                        d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                </svg>
+            </button>
+        </div>
     </div>
     <p class="status" id="status">Inicjalizacja Web MIDI…</p>
 
 
 
-    <!-- Ostrzeżenie o braku obsługi Web MIDI API (domyślnie ukryte) -->
-    <div id="midi-compat-banner"
-        style="display:none; background:#1a1212; border:1px solid #ef4444; border-radius:6px; padding:14px 16px; margin:10px 0; color:#e6e6e6; line-height:1.5;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+    <!-- Dodatkowe ostrzeżenie o Web MIDI. -->
+    <div id="midi-compat-banner" class="midi-compat-banner is-hidden">
+        <div class="midi-compat-content">
             <div>
-                <strong style="color:#f87171; font-size:1rem;">⚠️ Twoja przeglądarka nie obsługuje Web MIDI API</strong>
-                <p id="midi-compat-reason" style="margin:6px 0 8px 0; font-size:.92rem; color:#cbd5e1;">
+                <strong class="midi-compat-title">⚠️ Twoja przeglądarka nie obsługuje Web MIDI API</strong>
+                <p id="midi-compat-reason">
                     Obsługa fizycznego klucza CW / dongla Vail przez USB wymaga przeglądarki wspierającej standard Web
                     MIDI.
                 </p>
-                <p style="margin:0; font-size:.9rem;">
-                    Uruchom aplikację w: <strong style="color:#7fd1b9;">Google Chrome</strong>, <strong
-                        style="color:#7fd1b9;">Microsoft Edge</strong>, <strong style="color:#7fd1b9;">Opera</strong>
-                    lub <strong style="color:#7fd1b9;">Android Chrome</strong>.
+                <p class="midi-compat-recommendation">
+                    Uruchom aplikację w: <strong class="midi-compat-browser">Google Chrome</strong>, <strong
+                        class="midi-compat-browser">Microsoft Edge</strong>, <strong
+                        class="midi-compat-browser">Opera</strong>
+                    lub <strong class="midi-compat-browser">Android Chrome</strong>.
                 </p>
-                <p style="margin:6px 0 0 0; font-size:.82rem; color:#94a3b8;">
+                <p class="midi-compat-hint">
                     Wskazówka: W obecnej przeglądarce nadal możesz korzystać z treningu odbioru (RX) oraz klawiatury
                     ekranowej/komputerowej.
                 </p>
             </div>
-            <button type="button" id="dismiss-midi-banner" class="nav-btn"
-                style="flex-shrink:0; border-color:#ef4444; color:#fca5a5;">✕ Zamknij</button>
+            <button type="button" id="dismiss-midi-banner" class="nav-btn midi-compat-dismiss">✕ Zamknij</button>
         </div>
     </div>
 
     <script>
         (function checkWebMidiCompatibility() {
+            // Sprawdzenie obsługi Web MIDI.
             const hasWebMidi = typeof navigator !== "undefined" && typeof navigator.requestMIDIAccess === "function";
-            const isSecure = window.isSecureContext; // Web MIDI wymaga HTTPS lub localhost
+            const isSecure = window.isSecureContext; // Wymagane HTTPS lub localhost.
 
             if (!hasWebMidi || !isSecure) {
                 const banner = document.getElementById("midi-compat-banner");
@@ -184,10 +132,10 @@
                 const reasonEl = document.getElementById("midi-compat-reason");
                 const dismissBtn = document.getElementById("dismiss-midi-banner");
 
-                if (banner) banner.style.display = "block";
+                if (banner) banner.classList.remove("is-hidden");
 
                 if (!isSecure && hasWebMidi) {
-                    // Przeglądarka jest dobra (np. Chrome), ale strona otwarta po zwykłym HTTP zamiast HTTPS
+                    // Web MIDI zablokowane przez brak HTTPS.
                     if (reasonEl) {
                         reasonEl.textContent = "Przeglądarka wspiera Web MIDI, ale zablokowała dostęp, ponieważ strona nie jest otwarta przez bezpieczne połączenie HTTPS (lub localhost).";
                     }
@@ -197,7 +145,7 @@
                         statusEl.classList.add("status-error");
                     }
                 } else {
-                    // Przeglądarka nie obsługuje Web MIDI (np. Firefox, Safari, przeglądarki na iOS)
+                    // Brak obsługi Web MIDI.
                     if (statusEl) {
                         statusEl.textContent = "Brak obsługi Web MIDI w tej przeglądarce (tryb bez klucza USB).";
                         statusEl.style.color = "#f87171";
@@ -207,206 +155,262 @@
 
                 if (dismissBtn && banner) {
                     dismissBtn.addEventListener("click", () => {
-                        banner.style.display = "none";
+                        banner.classList.add("is-hidden");
                     });
                 }
             }
         })();
     </script>
 
-
-
-
-
-
+    <!-- Ustawienia aplikacji. -->
     <dialog id="settings-drawer" class="settings-dialog" aria-labelledby="settings-dialog-title">
         <div class="settings-dialog-header">
             <h2 id="settings-dialog-title">Ustawienia</h2>
-            <button type="button" id="close-settings-btn" class="settings-dialog-close"
-                aria-label="Zamknij ustawienia" title="Zamknij">
+            <button type="button" id="close-settings-btn" class="settings-dialog-close" aria-label="Zamknij ustawienia"
+                title="Zamknij">
                 <svg class="settings-dialog-close-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18"></path>
                 </svg>
             </button>
         </div>
         <div class="settings-dialog-content">
-        <fieldset>
-            <legend>Dane stacji (do łączności QSO)</legend>
-            <div class="m3-fields-grid">
-                <div class="m3-field">
-                    <input id="my-call-input" type="text" placeholder=" " value="SQ1KSM" maxlength="12" autocomplete="off">
-                    <label for="my-call-input">Twój znak</label>
+            <fieldset>
+                <legend>Dane stacji (do łączności QSO)</legend>
+                <div class="m3-fields-grid">
+                    <div class="m3-field">
+                        <input id="my-call-input" type="text" placeholder=" " value="SQ1KSM" maxlength="12"
+                            autocomplete="off">
+                        <label for="my-call-input">Twój znak</label>
+                    </div>
+                    <div class="m3-field">
+                        <input id="my-name-input" type="text" placeholder=" " value="SLAWEK" maxlength="15"
+                            autocomplete="off">
+                        <label for="my-name-input">Imię</label>
+                    </div>
+                    <div class="m3-field">
+                        <input id="my-qth-input" type="text" placeholder=" " value="KOSTRZYN" maxlength="20"
+                            autocomplete="off">
+                        <label for="my-qth-input">QTH</label>
+                    </div>
+                    <div class="m3-field">
+                        <input id="my-locator-input" type="text" placeholder=" " value="JO72IP" maxlength="8"
+                            autocomplete="off">
+                        <label for="my-locator-input">Lokator</label>
+                    </div>
                 </div>
-                <div class="m3-field">
-                    <input id="my-name-input" type="text" placeholder=" " value="SLAWEK" maxlength="15" autocomplete="off">
-                    <label for="my-name-input">Imię</label>
-                </div>
-                <div class="m3-field">
-                    <input id="my-qth-input" type="text" placeholder=" " value="KOSTRZYN" maxlength="20" autocomplete="off">
-                    <label for="my-qth-input">QTH</label>
-                </div>
-                <div class="m3-field">
-                    <input id="my-locator-input" type="text" placeholder=" " value="JO72IP" maxlength="8" autocomplete="off">
-                    <label for="my-locator-input">Lokator</label>
-                </div>
-            </div>
-        </fieldset>
+            </fieldset>
 
-        <fieldset>
-            <legend>Połączenie MIDI (Dongle Vail)</legend>
-            <div class="row midi-port-row">
-                <div class="m3-select-box midi-port-select">
-                    <select id="midi-in" aria-labelledby="midi-in-label"></select>
-                    <label id="midi-in-label" for="midi-in">Wejście (Odbiór)</label>
+            <fieldset>
+                <legend>Połączenie MIDI (Dongle Vail)</legend>
+                <div class="row midi-port-row">
+                    <div class="m3-select-box midi-port-select">
+                        <select id="midi-in" aria-labelledby="midi-in-label"></select>
+                        <label id="midi-in-label" for="midi-in">Wejście (Odbiór)</label>
+                    </div>
+                    <div class="m3-select-box midi-port-select">
+                        <select id="midi-out" aria-labelledby="midi-out-label"></select>
+                        <label id="midi-out-label" for="midi-out">Wyjście (Dongle)</label>
+                    </div>
+                    <div class="m3-select-box midi-channel-select">
+                        <select id="midi-ch" aria-labelledby="midi-ch-label">
+                            <option value="all" selected>Wszystkie</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                        <label id="midi-ch-label" for="midi-ch">Kanał</label>
+                    </div>
                 </div>
-                <div class="m3-select-box midi-port-select">
-                    <select id="midi-out" aria-labelledby="midi-out-label"></select>
-                    <label id="midi-out-label" for="midi-out">Wyjście (Dongle)</label>
-                </div>
-                <div class="m3-select-box midi-channel-select">
-                    <select id="midi-ch" aria-labelledby="midi-ch-label">
-                        <option value="all" selected>Wszystkie</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                    </select>
-                    <label id="midi-ch-label" for="midi-ch">Kanał</label>
-                </div>
-            </div>
-            <div class="row">
-                <label class="checkbox-label"
-                    style="margin: 0; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                    <input type="checkbox" id="any-note"> Akceptuj dowolną nutę MIDI
-                </label>
-            </div>
-            <div class="row midi-mapping-row">
-                <span id="note-selectors" class="midi-note-mapping">
-                    <span class="midi-note-mapping-title">Mapowanie klucza</span>
-                    <label class="midi-note-field" for="note-dit">
-                        <span>DIT — lewa</span>
-                        <input type="number" id="note-dit" min="0" max="127" value="1">
+                <div class="row settings-mode-row">
+                    <span>Tryb Dongla:</span>
+                    <button class="mode-btn" data-prog="7">Iambic A</button>
+                    <button class="mode-btn active-mode" data-prog="8">Iambic B</button>
+                    <button class="mode-btn" data-prog="6">Ultimatic</button>
+                    <button class="mode-btn" data-prog="2">Bug</button>
+                    <button class="mode-btn" data-prog="1">Straight Key</button>
+                    <label class="m3-switch" title="Wysyła do dongla Vail polecenie MIDI CC#3.">
+                        <input type="checkbox" id="reverse-paddles" role="switch" aria-label="Odwróć łopatki DIT/DAH">
+                        <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                        <span class="m3-switch-label">Odwróć łopatki</span>
                     </label>
-                    <label class="midi-note-field" for="note-dah">
-                        <span>DAH — prawa</span>
-                        <input type="number" id="note-dah" min="0" max="127" value="2">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Odsłuch Audio (Sidetone)</legend>
+                <div class="row settings-audio-row">
+                    <label class="settings-range-label settings-audio-range"><span>Głośność:</span> <input
+                            id="vol-slider" type="range" min="0" max="100" value="50"><output
+                            id="vol-out">50%</output></label>
+                    <label class="settings-range-label settings-audio-range"><span>Ton (Hz):</span> <input
+                            id="freq-slider" type="range" min="300" max="1000" step="50" value="700"><output
+                            id="freq-out">700 Hz</output></label>
+                </div>
+                <div class="row settings-wake-row">
+                    <label class="m3-switch" title="Pozostawia ekran aktywny przez wybrany czas bez czynności.">
+                        <input type="checkbox" id="wake-auto-enabled" role="switch" checked
+                            aria-label="Automatyczne wygaszanie ekranu">
+                        <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                        <span class="m3-switch-label">Auto wygaszanie</span>
                     </label>
-                </span>
-            </div>
-        </fieldset>
+                    <label id="wake-auto-time-row" class="settings-range-label settings-wake-time-row">
+                        <span>Czas bezczynności:</span>
+                        <input id="wake-auto-time" type="range" min="5" max="60" step="5" value="5">
+                        <output id="wake-auto-time-out">5 min</output>
+                    </label>
+                </div>
+            </fieldset>
 
-        <fieldset>
-            <legend>Odsłuch Audio (Sidetone)</legend>
-            <div class="row">
-                <label class="settings-range-label" style="flex:1; min-width:200px;"><span>Głośność:</span> <input id="vol-slider" type="range" min="0" max="100"
-                        value="50"><output id="vol-out">50%</output></label>
-                <label class="settings-range-label" style="flex:1; min-width:200px;"><span>Ton (Hz):</span> <input id="freq-slider" type="range" min="300"
-                        max="1000" step="50" value="700"><output id="freq-out">700 Hz</output></label>
-            </div>
-        </fieldset>
+            <fieldset>
+                <legend>Tempo WPM, Przerwy i Kontrola Rytmu</legend>
+                <label class="settings-range-label"><span>WPM (Dongle + Dekoder):</span>
+                    <input id="wpm-slider" type="range" min="5" max="45" value="20">
+                    <output id="wpm-out">20 WPM</output>
+                </label>
+                <label class="settings-range-label"><span>Maks. przerwa między literami (tolerancja dekodera):</span>
+                    <input id="char-gap-slider" type="range" min="3.0" max="40.0" step="0.5" value="3.0">
+                    <output id="char-gap-out">3.0x dit</output>
+                </label>
+                <label class="settings-gap-reset-toggle">
+                    <input id="strict-gap-check" type="checkbox" checked> Resetuj wyraz od nowa przy zbyt długiej
+                    przerwie
+                </label>
+                <label id="max-gap-row" class="settings-range-label settings-max-gap-row"><span>Maks. przerwa w
+                        wyrazie (limit):</span>
+                    <input id="max-gap-slider" type="range" min="5" max="25" step="1" value="7">
+                    <output id="max-gap-out">7x dit</output>
+                </label>
+                <div class="row settings-error-options">
+                    <label class="settings-option-label">
+                        <input id="sound-feedback-check" type="checkbox">
+                        Dźwięk potwierdzenia
+                    </label>
+                    <label class="settings-option-label">
+                        <input id="soft-error-check" type="checkbox" checked>
+                        Łagodny tryb błędów: nie przerywaj od razu
+                    </label>
+                    <label class="settings-option-label"
+                        title="Dotyczy trybu Nadawanie; po wskazanej liczbie błędów przy tym samym zadaniu przejdź dalej.">
+                        <input id="skip-after-three-errors-check" type="checkbox">
+                        Automatycznie przejdź dalej po błędach (Nadawanie)
+                    </label>
+                    <label id="skip-after-errors-row" class="settings-range-label settings-error-count is-hidden">
+                        <span>Liczba błędów:</span>
+                        <input id="skip-after-errors-slider" type="range" min="1" max="10" step="1" value="3">
+                        <output id="skip-after-errors-out">3 błędy</output>
+                    </label>
+                </div>
+                <label class="settings-range-label settings-reveal-delay"><span>Opóźnienie ujawnienia tekstu /
+                        odpowiedzi (RX / Echo):</span>
+                    <input id="receive-reveal-delay-slider" type="range" min="0" max="15" step="1" value="0">
+                    <output id="receive-reveal-delay-out">0 s</output>
+                </label>
+                <label class="settings-sync-toggle">
+                    <input id="sync-decoder" type="checkbox" checked> Synchronizuj dekoder z WPM nadawania
+                </label>
+                <div id="manual-rx-box" class="is-hidden">
+                    <label class="settings-range-label"><span>Osobne WPM dekodera:</span>
+                        <input id="rx-wpm-slider" type="range" min="5" max="45" value="20">
+                        <output id="rx-wpm-out">20 WPM</output>
+                    </label>
+                </div>
+                <label class="settings-sync-toggle">
+                    <input id="sync-playback" type="checkbox" checked> Synchronizuj odtwarzanie z WPM nadawania
+                </label>
+                <div id="manual-playback-wpm-box" class="is-hidden">
+                    <label class="settings-range-label"><span>Osobne WPM odtwarzania:</span>
+                        <input id="playback-wpm-slider" type="range" min="5" max="45" value="20">
+                        <output id="playback-wpm-out">20 WPM</output>
+                    </label>
+                </div>
+                <label class="settings-sync-toggle">
+                    <input id="playback-custom-gaps-enabled" type="checkbox">
+                    Włącz niestandardowe odstępy odtwarzania
+                </label>
+                <div id="playback-letter-gap-box" class="is-hidden">
+                    <label class="settings-range-label"><span>Odstęp między literami (odtwarzanie):</span>
+                        <input id="playback-letter-gap-slider" type="range" min="3" max="15" step="1" value="3">
+                        <output id="playback-letter-gap-out">3x dit</output>
+                    </label>
+                </div>
+                <div id="playback-word-gap-box" class="is-hidden">
+                    <label class="settings-range-label"><span>Odstęp między wyrazami (odtwarzanie):</span>
+                        <input id="playback-word-gap-slider" type="range" min="7" max="30" step="1" value="7">
+                        <output id="playback-word-gap-out">7x dit</output>
+                    </label>
+                </div>
+            </fieldset>
 
-        <fieldset>
-            <legend>Tempo WPM, Przerwy i Kontrola Rytmu</legend>
-            <label class="settings-range-label"><span>WPM (Dongle + Dekoder):</span>
-                <input id="wpm-slider" type="range" min="5" max="45" value="20">
-                <output id="wpm-out">20 WPM</output>
-            </label>
-            <label class="settings-range-label"><span>Maks. przerwa między literami (tolerancja dekodera):</span>
-                <input id="char-gap-slider" type="range" min="2.5" max="7.0" step="0.5" value="3.0">
-                <output id="char-gap-out">3.0x dit</output>
-            </label>
-            <label style="margin-top:.6rem;">
-                <input id="strict-gap-check" type="checkbox" checked> Resetuj wyraz od nowa przy zbyt długiej przerwie
-            </label>
-            <label id="max-gap-row" class="settings-range-label" style="margin-top:.2rem;"><span>Maks. przerwa w wyrazie (limit):</span>
-                <input id="max-gap-slider" type="range" min="5" max="25" step="1" value="7">
-                <output id="max-gap-out">7x dit</output>
-            </label>
-            <div class="row" style="margin-top:.6rem;">
-                <label style="margin:.25rem 0;">
-                    <input id="sound-feedback-check" type="checkbox">
-                    Dźwięk potwierdzenia
+            <fieldset>
+                <legend>Losowe zmiany po zaliczeniu zadania (RX / TX)</legend>
+                <label class="settings-option-label">
+                    <input id="random-tone-enabled" type="checkbox">
+                    Losowo zmieniaj ton odsłuchu po zaliczeniu zadania
                 </label>
-                <label style="margin:.25rem 0;">
-                    <input id="soft-error-check" type="checkbox" checked>
-                    Łagodny tryb błędów: nie przerywaj od razu
+                <div id="random-tone-controls" class="is-hidden">
+                    <label class="settings-range-label">
+                        <span>Maks. odchylenie tonu:</span>
+                        <input id="random-tone-range" type="range" min="0" max="50" step="1" value="10">
+                        <output id="random-tone-range-out">+70/−70 Hz</output>
+                    </label>
+                </div>
+                <label class="settings-option-label">
+                    <input id="random-wpm-enabled" type="checkbox">
+                    Losowo zmieniaj tempo po zaliczeniu zadania
                 </label>
-                <label style="margin:.25rem 0;" title="Dotyczy trybu Nadawanie; po wskazanej liczbie błędów przy tym samym zadaniu przejdź dalej.">
-                    <input id="skip-after-three-errors-check" type="checkbox">
-                    Automatycznie przejdź dalej po błędach (Nadawanie)
-                </label>
-                <label id="skip-after-errors-row" class="settings-range-label" style="display:none; margin:.25rem 0; flex:1; min-width:220px;">
-                    <span>Liczba błędów:</span>
-                    <input id="skip-after-errors-slider" type="range" min="1" max="10" step="1" value="3">
-                    <output id="skip-after-errors-out">3 błędy</output>
-                </label>
-            </div>
-            <label class="settings-range-label" style="margin-top:.25rem;"><span>Opóźnienie ujawnienia tekstu / odpowiedzi (RX / Echo):</span>
-                <input id="receive-reveal-delay-slider" type="range" min="0" max="15" step="1" value="0">
-                <output id="receive-reveal-delay-out">0 s</output>
-            </label>
-            <div class="row" style="margin-top:.5rem;">
-                <span>Tryb Dongla:</span>
-                <button class="mode-btn" data-prog="7">Iambic A</button>
-                <button class="mode-btn active-mode" data-prog="8">Iambic B</button>
-                <button class="mode-btn" data-prog="6">Ultimatic</button>
-                <button class="mode-btn" data-prog="2">Bug</button>
-                <button class="mode-btn" data-prog="1">Straight Key</button>
-            </div>
-            <label style="margin-top:.7rem;">
-                <input id="sync-decoder" type="checkbox" checked> Synchronizuj dekoder z WPM nadawania
-            </label>
-            <div id="manual-rx-box" style="display:none;">
-                <label class="settings-range-label"><span>Osobne WPM dekodera:</span>
-                    <input id="rx-wpm-slider" type="range" min="5" max="45" value="20">
-                    <output id="rx-wpm-out">20 WPM</output>
-                </label>
-            </div>
-            <label style="margin-top:.7rem;">
-                <input id="sync-playback" type="checkbox" checked> Synchronizuj odtwarzanie z WPM nadawania
-            </label>
-            <div id="manual-playback-wpm-box" style="display:none;">
-                <label class="settings-range-label"><span>Osobne WPM odtwarzania:</span>
-                    <input id="playback-wpm-slider" type="range" min="5" max="45" value="20">
-                    <output id="playback-wpm-out">20 WPM</output>
-                </label>
-            </div>
-            <label style="margin-top:.7rem;">
-                <input id="playback-custom-gaps-enabled" type="checkbox">
-                Włącz niestandardowe odstępy odtwarzania
-            </label>
-            <div id="playback-letter-gap-box" style="display:none;">
-                <label class="settings-range-label"><span>Odstęp między literami (odtwarzanie):</span>
-                    <input id="playback-letter-gap-slider" type="range" min="3" max="15" step="1" value="3">
-                    <output id="playback-letter-gap-out">3x dit</output>
-                </label>
-            </div>
-            <div id="playback-word-gap-box" style="display:none;">
-                <label class="settings-range-label"><span>Odstęp między wyrazami (odtwarzanie):</span>
-                    <input id="playback-word-gap-slider" type="range" min="7" max="30" step="1" value="7">
-                    <output id="playback-word-gap-out">7x dit</output>
-                </label>
-            </div>
-            <label style="margin-top:.7rem;">
-                <input id="receive-noise-enabled" type="checkbox">
-                Włącz szum tła podczas odbioru
-            </label>
-            <div id="receive-noise-level-box" style="display:none;">
-                <label class="settings-range-label"><span>Poziom szumu:</span>
-                    <input id="receive-noise-level-slider" type="range" min="0" max="100" step="1" value="25">
-                    <output id="receive-noise-level-out">25%</output>
-                </label>
-            </div>
-            <div class="thresholds" id="thresholds-info">dit: 60 ms | litera po 180 ms | limit pauzy: 600 ms</div>
-        </fieldset>
+                <div id="random-wpm-controls" class="is-hidden">
+                    <label class="settings-range-label">
+                        <span>Maks. odchylenie tempa:</span>
+                        <input id="random-wpm-range" type="range" min="0" max="40" step="1" value="5">
+                        <output id="random-wpm-range-out">±5%</output>
+                    </label>
+                </div>
+            </fieldset>
 
-        <fieldset>
-            <legend>Zdarzenia MIDI (debug)</legend>
-            <div id="log"></div>
-        </fieldset>
+            <fieldset>
+                <legend>Odbiór (RX) — Zakłócenia</legend>
+                <div class="row">
+                    <label class="settings-option-label" title="Losowe zaniki głośności sygnału podczas odbioru.">
+                        <input id="receive-qsb-enabled" type="checkbox">
+                        QSB
+                    </label>
+                    <label class="settings-option-label" title="Nieregularne, burzowe trzaski radiowe podczas odbioru.">
+                        <input id="receive-crackle-enabled" type="checkbox">
+                        Burza
+                    </label>
+                    <label class="settings-option-label" title="Cicha, losowa stacja nadająca w tle podczas odbioru.">
+                        <input id="receive-qrm-enabled" type="checkbox">
+                        QRM
+                    </label>
+                    <label class="settings-option-label">
+                        <input id="receive-noise-enabled" type="checkbox">
+                        Szum tła
+                    </label>
+                </div>
+                <div id="receive-noise-level-box" class="is-hidden">
+                    <label class="settings-range-label"><span>Poziom szumu:</span>
+                        <input id="receive-noise-level-slider" type="range" min="0" max="100" step="1" value="25">
+                        <output id="receive-noise-level-out">25%</output>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Zdarzenia MIDI (debug)</legend>
+                <div id="log"></div>
+            </fieldset>
+            <div class="settings-footer">
+                <div class="thresholds" id="thresholds-info">dit: 60 ms | kreska ≥ 120 ms | zatwierdzenie litery
+                    najpóźniej po 180 ms | limit pauzy: 420 ms</div>
+                <button type="button" id="reset-settings-btn" class="m3-btn m3-btn-outlined settings-reset-btn">
+                    Resetuj ustawienia
+                </button>
+            </div>
         </div>
     </dialog>
 
+    <!-- Wybór lekcji i panel ćwiczenia. -->
     <fieldset class="lesson-fieldset">
         <legend id="lesson-legend">Lekcja telegrafii — grupy znaków / znaki wywoławcze</legend>
         <div class="lesson-settings">
@@ -416,10 +420,11 @@
                         title="TX = Nadawanie, RX = Odbiór">
                         <option value="receive" title="Odbiór" selected>RX</option>
                         <option value="send" title="Nadawanie">TX</option>
+                        <option value="qso" title="Łączność QSO">QSO</option>
                     </select>
                     <label id="lesson-direction-label" for="lesson-direction">Tryb</label>
                 </div>
-                <div class="m3-select-box lesson-select-box lesson-type-select">
+                <div id="lesson-type-wrap" class="m3-select-box lesson-select-box lesson-type-select">
                     <select id="lesson-type" aria-labelledby="lesson-type-label">
                         <option value="koch">Metoda Kocha</option>
                         <option value="letters">Tylko litery</option>
@@ -433,8 +438,30 @@
                     </select>
                     <label id="lesson-type-label" for="lesson-type">Lekcje</label>
                 </div>
-                <div id="shortcuts-category-wrap" class="m3-select-box lesson-select-box"
-                    style="display:none;">
+                <div id="qso-type-wrap" class="m3-select-box lesson-select-box lesson-qso-type-select is-hidden">
+                    <select id="qso-type" aria-labelledby="qso-type-label">
+                        <option value="call">Zawołanie</option>
+                        <option value="listen">Odpowiedz</option>
+                    </select>
+                    <label id="qso-type-label" for="qso-type">Rodzaj QSO</label>
+                </div>
+                <div id="qso-work-wrap" class="m3-select-box lesson-select-box lesson-qso-work-select is-hidden">
+                    <select id="qso-work" aria-labelledby="qso-work-label">
+                        <option value="normal" selected>Normalna</option>
+                        <option value="dx">DX</option>
+                        <option value="sota">SOTA</option>
+                        <option value="contest">Zawody</option>
+                    </select>
+                    <label id="qso-work-label" for="qso-work">Praca</label>
+                </div>
+                <div id="file-order-wrap" class="m3-select-box lesson-select-box file-order-select is-hidden">
+                    <select id="file-order" aria-labelledby="file-order-label">
+                        <option value="seq">Po kolei</option>
+                        <option value="random" selected>Losuj</option>
+                    </select>
+                    <label id="file-order-label" for="file-order">Kolejność</label>
+                </div>
+                <div id="shortcuts-category-wrap" class="m3-select-box lesson-select-box is-hidden">
                     <select id="shortcuts-category" aria-labelledby="shortcuts-category-label">
                         <option value="q">Kody Q</option>
                         <option value="letters">Kody literowe</option>
@@ -442,8 +469,7 @@
                     </select>
                     <label id="shortcuts-category-label" for="shortcuts-category">Rodzaj skrótów</label>
                 </div>
-                <div id="shortcuts-frequency-wrap" class="m3-select-box lesson-select-box"
-                    style="display:none;">
+                <div id="shortcuts-frequency-wrap" class="m3-select-box lesson-select-box is-hidden">
                     <select id="shortcuts-frequency" aria-labelledby="shortcuts-frequency-label">
                         <option value="common">Używane często</option>
                         <option value="rare">Używane rzadko</option>
@@ -453,20 +479,19 @@
                 </div>
                 <div id="lesson-len-wrap" class="m3-select-box lesson-select-box lesson-length-select">
                     <select id="lesson-len" aria-labelledby="lesson-len-label">
-                        <option value="1">1 znak (bardzo łatwy)</option>
-                        <option value="2">2 znaki</option>
-                        <option value="3">3 znaki</option>
-                        <option value="4">4 znaki (łatwy)</option>
-                        <option value="5">5 znaków</option>
-                        <option value="6" selected>6 znaków (standard)</option>
-                        <option value="8">8 znaków</option>
-                        <option value="10">10 znaków</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6" selected>6</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
                     </select>
                     <label id="lesson-len-label" for="lesson-len">Długość</label>
 
                 </div>
-                <div id="callsign-suffix-wrap" class="m3-select-box lesson-select-box lesson-suffix-select"
-                    style="display:none;">
+                <div id="callsign-suffix-wrap" class="m3-select-box lesson-select-box lesson-suffix-select is-hidden">
                     <select id="callsign-suffix" aria-labelledby="callsign-suffix-label">
                         <option value="none">Nic</option>
                         <option value="random">Losowo: /P, /QRP, /MM</option>
@@ -475,7 +500,7 @@
                     </select>
                     <label id="callsign-suffix-label" for="callsign-suffix">Dodaj</label>
                 </div>
-                <div id="koch-controls" class="row lesson-koch-controls" style="display:none; flex-wrap:nowrap;">
+                <div id="koch-controls" class="row lesson-koch-controls is-hidden">
                     <div class="m3-select-box koch-select-box koch-stage-select">
                         <select id="koch-stage" aria-labelledby="koch-stage-label">
                             <option value="0">1: K M</option>
@@ -513,42 +538,38 @@
 
             <div class="row lesson-extra-settings">
 
-                <div id="file-controls" class="row file-controls" style="display:none;">
+                <div id="file-controls" class="row file-controls is-hidden">
                     <button type="button" id="file-upload-btn" class="m3-btn m3-btn-filled m3-btn-compact">
                         <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L17.5 8H14V4.5zM11 12v6H9v-6H6l5-5 5 5h-3v6h-2z"/>
+                            <path
+                                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L17.5 8H14V4.5zM11 12v6H9v-6H6l5-5 5 5h-3v6h-2z" />
                         </svg>
                         <span>Wczytaj plik</span>
                     </button>
                     <button type="button" id="file-paste-btn" class="m3-btn m3-btn-filled m3-btn-compact">
                         <svg class="m3-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M19 3h-4.18A3 3 0 0 0 12 1a3 3 0 0 0-2.82 2H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm6 16H6V6h2v2h8V6h2v13zm-7-5v-2h6v2h-6zm0 4v-2h6v2h-6z"/>
+                            <path
+                                d="M19 3h-4.18A3 3 0 0 0 12 1a3 3 0 0 0-2.82 2H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm6 16H6V6h2v2h8V6h2v13zm-7-5v-2h6v2h-6zm0 4v-2h6v2h-6z" />
                         </svg>
                         <span>Wklej ze schowka</span>
                     </button>
-                    <input type="file" id="lesson-file-input" accept=".txt,.csv" style="display:none;">
-                    <label class="m3-switch file-random-switch" for="file-order">
-                        <input type="checkbox" id="file-order" checked>
-                        <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                        <span class="m3-switch-label">Losuj</span>
-                    </label>
-                    <span id="file-info"
-                        style="font-size:.82rem; color:#9aa3b0; max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Brak
+                    <input type="file" id="lesson-file-input" accept=".txt,.csv" class="is-hidden">
+                    <span id="file-info" class="lesson-file-info">Brak
                         pliku</span>
                 </div>
             </div>
         </div>
 
-        <div class="row lesson-action-buttons" style="margin-bottom:.6rem; justify-content: center;">
+        <div class="row lesson-action-buttons">
 
             <button id="echo-btn" type="button" class="m3-btn m3-btn-filled" aria-pressed="false">Echo</button>
-            <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn"
-                aria-pressed="false" style="display:none;">Start</button>
+            <button id="receive-start-btn" type="button" class="m3-btn m3-btn-filled force-btn is-hidden"
+                aria-pressed="false">Start</button>
             <button id="lesson-next-btn" class="m3-btn m3-btn-filled force-btn">Następny</button>
             <button id="lesson-play-btn" class="m3-btn m3-btn-filled">Odsłuchaj</button>
             <button id="lesson-reset-btn" class="m3-btn m3-btn-filled">Powtórz</button>
             <button id="stats-reset-btn" class="m3-btn m3-btn-filled m3-btn-destructive">Zeruj liczniki</button>
-            <a href="pomoc.html" target="_blank" rel="noopener" class="m3-btn m3-btn-filled">
+            <a id="help-link" href="pomoc.html" target="cw-help" class="m3-btn m3-btn-filled">
                 <span>Pomoc</span>
             </a>
             <button id="fullscreen-btn" class="m3-btn m3-btn-filled">Pełny ekran</button>
@@ -556,7 +577,7 @@
 
         <div class="lesson-box" id="lesson-box">
             <div class="lesson-grid" id="lesson-grid"></div>
-            <div id="receive-answer-row" class="row receive-answer-row" style="display:none;">
+            <div id="receive-answer-row" class="row receive-answer-row is-hidden">
                 <button id="receive-good-btn" type="button" class="receive-good-btn">
                     <span>✓ Dobrze (Enter)</span>
                     <span class="receive-paddle-label">DIT</span>
@@ -571,7 +592,7 @@
         </div>
     </fieldset>
 
-    <!-- 🔧 Modal potwierdzenia (nowoczesny, zamiast confirm()) -->
+    <!-- Okna dialogowe aplikacji. -->
     <div id="confirm-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
             <div class="confirm-icon" id="confirm-icon">⚠️</div>
@@ -584,6 +605,7 @@
         </div>
     </div>
 
+    <!-- Odliczanie przed odbiorem. -->
     <div id="receive-countdown-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box receive-countdown-box" role="dialog" aria-modal="true"
             aria-labelledby="receive-countdown-title" aria-live="assertive">
@@ -593,24 +615,26 @@
         </div>
     </div>
 
+    <!-- Instrukcja instalacji na iOS. -->
     <div id="ios-install-modal" class="confirm-overlay" aria-hidden="true">
         <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="ios-install-title"
             aria-describedby="ios-install-msg">
             <div class="confirm-icon" aria-hidden="true">↗</div>
             <h2 class="confirm-title" id="ios-install-title">Dodaj aplikację</h2>
             <p class="confirm-msg" id="ios-install-msg">Na iPhonie lub iPadzie:
-1. Naciśnij Udostępnij.
-2. Wybierz „Do ekranu początkowego”.</p>
+                1. Naciśnij Udostępnij.
+                2. Wybierz „Do ekranu początkowego”.</p>
             <div class="confirm-actions">
                 <button type="button" class="confirm-btn ok safe" id="ios-install-close">Rozumiem</button>
             </div>
         </div>
     </div>
 
-    <script src="morse.js?v=14"></script>
-    <script src="lessons.js?v=60"></script>
-    <script src="midi.js?v=14"></script>
-    <script src="app.js?v=28"></script>
+    <!-- Skrypty aplikacji. -->
+    <script src="morse.js?v=35"></script>
+    <script src="lessons.js?v=4.24"></script>
+    <script src="midi.js?v=30"></script>
+    <script src="app.js?v=54"></script>
 </body>
 
 </html>

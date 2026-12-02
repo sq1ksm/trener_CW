@@ -1,3 +1,7 @@
+let wakeAutoEnabled = true;
+let wakeIdleMs = 5 * 60 * 1000;
+
+// Zapis ustawień użytkownika.
 function saveSettings() {
     const activeBtn = document.querySelector(".mode-btn.active-mode");
     const callsignSuffix = document.getElementById("callsign-suffix");
@@ -9,12 +13,21 @@ function saveSettings() {
         playbackWordGap: playbackWordGapSlider.value,
         playbackCustomGapsEnabled: playbackCustomGapsEnabledCheck.checked,
         receiveNoiseEnabled: receiveNoiseEnabledCheck.checked,
+        receiveQsbEnabled: receiveQsbEnabledCheck.checked,
+        receiveCrackleEnabled: receiveCrackleEnabledCheck.checked,
+        receiveQrmEnabled: receiveQrmEnabledCheck.checked,
         receiveNoiseLevel: receiveNoiseLevelSlider.value,
         rxWpm: rxWpmSlider.value,
         syncDecoder: syncCheck.checked,
         syncPlayback: syncPlaybackCheck.checked,
         vol: volSlider.value,
         freq: freqSlider.value,
+        wakeAutoEnabled: wakeAutoEnabled,
+        wakeIdleMinutes: String(wakeIdleMs / 60000),
+        randomToneEnabled: randomToneEnabledCheck.checked,
+        randomToneRange: randomToneRangeSlider.value,
+        randomWpmEnabled: randomWpmEnabledCheck.checked,
+        randomWpmRange: randomWpmRangeSlider.value,
         charGap: charGapSlider.value,
         maxGap: maxGapSlider.value,
         strictGap: strictGapCheck.checked,
@@ -24,20 +37,21 @@ function saveSettings() {
         soundFeedback: soundFeedbackCheck ? soundFeedbackCheck.checked : false,
         receiveRevealDelay: receiveRevealDelaySlider.value,
         prog: activeBtn ? activeBtn.dataset.prog : "7",
+        lessonDirection: lessonDirection ? lessonDirection.value : "receive",
         lessonType: lessonType.value,
+        qsoType: qsoType ? qsoType.value : "call",
         shortcutsCategory: shortcutsCategory.value,
         shortcutsFrequency: shortcutsFrequency.value,
         lessonLen: lessonLen.value,
         callsignSuffix: callsignSuffix ? callsignSuffix.value : "none",
-        fileOrder: fileOrder.checked ? "random" : "seq",
+        fileOrder: fileOrder.value,
         kochStage: kochStage ? kochStage.value : "0",
         kochScope: kochScope ? kochScope.value : "only",
-        noteDit: noteDitEl ? noteDitEl.value : "1",
-        noteDah: noteDahEl ? noteDahEl.value : "2",
-        anyNote: anyNoteEl ? anyNoteEl.checked : false
+        reversePaddles: reversePaddlesEl ? reversePaddlesEl.checked : false
     }));
 }
 
+// Przywracanie zapisanych ustawień.
 function loadSettings() {
     const raw = localStorage.getItem("cwTrainerPrefs");
     if (raw) {
@@ -68,6 +82,9 @@ function loadSettings() {
             if (p.playbackLetterGap !== undefined) playbackLetterGapSlider.value = p.playbackLetterGap;
             if (p.playbackWordGap !== undefined) playbackWordGapSlider.value = p.playbackWordGap;
             if (typeof p.receiveNoiseEnabled === "boolean") receiveNoiseEnabledCheck.checked = p.receiveNoiseEnabled;
+            if (typeof p.receiveQsbEnabled === "boolean") receiveQsbEnabledCheck.checked = p.receiveQsbEnabled;
+            if (typeof p.receiveCrackleEnabled === "boolean") receiveCrackleEnabledCheck.checked = p.receiveCrackleEnabled;
+            if (typeof p.receiveQrmEnabled === "boolean") receiveQrmEnabledCheck.checked = p.receiveQrmEnabled;
             if (p.receiveNoiseLevel !== undefined) receiveNoiseLevelSlider.value = p.receiveNoiseLevel;
             if (typeof p.playbackCustomGapsEnabled === "boolean") {
                 playbackCustomGapsEnabledCheck.checked = p.playbackCustomGapsEnabled;
@@ -79,9 +96,32 @@ function loadSettings() {
             }
             if (p.vol) { volSlider.value = p.vol; volume = Number(p.vol) / 100; volOut.textContent = `${p.vol}%`; }
             if (p.freq) { freqSlider.value = p.freq; toneFreq = Number(p.freq); freqOut.textContent = `${p.freq} Hz`; }
+            const wakeEnabledEl = document.getElementById("wake-auto-enabled");
+            const wakeTimeEl = document.getElementById("wake-auto-time");
+            if (typeof p.wakeAutoEnabled === "boolean" && wakeEnabledEl) {
+                wakeEnabledEl.checked = p.wakeAutoEnabled;
+                wakeAutoEnabled = p.wakeAutoEnabled;
+            }
+            const wakeTimeOut = document.getElementById("wake-auto-time-out");
+            if (p.wakeIdleMinutes && wakeTimeEl) {
+                wakeTimeEl.value = p.wakeIdleMinutes;
+                wakeIdleMs = Number(p.wakeIdleMinutes) * 60000;
+                if (wakeTimeOut) wakeTimeOut.textContent = `${p.wakeIdleMinutes} min`;
+                const aboveLimit = Number(p.wakeIdleMinutes) > 15;
+                wakeTimeEl.classList.toggle("is-over-limit", aboveLimit);
+                wakeTimeEl.style.accentColor = aboveLimit ? "#ff5252" : "";
+                if (aboveLimit) wakeTimeEl.style.setProperty("--slider-color", "#ff5252");
+                else wakeTimeEl.style.removeProperty("--slider-color");
+            }
+            const wakeTimeRow = document.getElementById("wake-auto-time-row");
+            if (wakeTimeRow) setElementDisplay(wakeTimeRow, wakeAutoEnabled ? "flex" : "none");
+            if (typeof p.randomToneEnabled === "boolean") randomToneEnabledCheck.checked = p.randomToneEnabled;
+            if (p.randomToneRange !== undefined) randomToneRangeSlider.value = p.randomToneRange;
+            if (typeof p.randomWpmEnabled === "boolean") randomWpmEnabledCheck.checked = p.randomWpmEnabled;
+            if (p.randomWpmRange !== undefined) randomWpmRangeSlider.value = p.randomWpmRange;
             if (p.charGap) { charGapSlider.value = p.charGap; charGapMult = Number(p.charGap); charGapOut.textContent = `${charGapMult.toFixed(1)}x dit`; }
             if (p.maxGap) { maxGapSlider.value = p.maxGap; maxGapMult = Number(p.maxGap); maxGapOut.textContent = `${maxGapMult}x dit`; }
-            if (typeof p.strictGap === "boolean") { strictGapCheck.checked = p.strictGap; maxGapRow.style.display = p.strictGap ? "flex" : "none"; }
+            if (typeof p.strictGap === "boolean") { strictGapCheck.checked = p.strictGap; setElementDisplay(maxGapRow, p.strictGap ? "flex" : "none"); }
             if (typeof p.softError === "boolean" && softErrorCheck) { softErrorCheck.checked = p.softError; }
             if (typeof p.skipAfterThreeErrors === "boolean" && skipAfterThreeErrorsCheck) { skipAfterThreeErrorsCheck.checked = p.skipAfterThreeErrors; }
             if (p.skipAfterErrorsCount !== undefined && skipAfterErrorsSlider) { skipAfterErrorsSlider.value = p.skipAfterErrorsCount; }
@@ -91,33 +131,39 @@ function loadSettings() {
                 receiveRevealDelayOut.textContent = `${receiveRevealDelaySlider.value} s`;
             }
             if (p.lessonLen) lessonLen.value = p.lessonLen;
+            if (p.lessonDirection && lessonDirection) {
+                lessonDirection.value = p.lessonDirection === "qso" ? "receive" : p.lessonDirection;
+            }
             if (["q", "letters", "mixed"].includes(p.shortcutsCategory)) shortcutsCategory.value = p.shortcutsCategory;
             if (["common", "rare", "all"].includes(p.shortcutsFrequency)) shortcutsFrequency.value = p.shortcutsFrequency;
             const callsignSuffix = document.getElementById("callsign-suffix");
             if (p.callsignSuffix && callsignSuffix) callsignSuffix.value = p.callsignSuffix;
-            if (p.fileOrder) fileOrder.checked = p.fileOrder !== "seq";
+            if (p.fileOrder === "random" || p.fileOrder === "seq") fileOrder.value = p.fileOrder;
             if (p.kochStage && kochStage) kochStage.value = p.kochStage;
             if (p.kochScope && kochScope) kochScope.value = p.kochScope;
             if (p.lessonType) lessonType.value = p.lessonType;
+            if (p.qsoType && qsoType) qsoType.value = p.qsoType;
             if (p.prog) {
                 document.querySelectorAll(".mode-btn").forEach(b => {
                     b.classList.toggle("active-mode", b.dataset.prog === String(p.prog));
                 });
             }
-            if (p.noteDit !== undefined && noteDitEl) noteDitEl.value = p.noteDit;
-            if (p.noteDah !== undefined && noteDahEl) noteDahEl.value = p.noteDah;
-            if (typeof p.anyNote === "boolean" && anyNoteEl) anyNoteEl.checked = p.anyNote;
-        } catch (e) { }
+            if (typeof p.reversePaddles === "boolean" && reversePaddlesEl) reversePaddlesEl.checked = p.reversePaddles;
+        } catch (e) {
+            console.error("Nie udało się wczytać zapisanych ustawień:", e);
+        }
     }
 
-    // Wymuszenie aktualizacji wyglądu suwaków (kolorów) po starcie / wczytaniu z pamięci
+    // Odświeżenie kontrolek po wczytaniu.
     if (freqSlider) freqSlider.dispatchEvent(new Event('input'));
+    updateTxVariationStatus();
     if (charGapSlider) charGapSlider.dispatchEvent(new Event('input'));
     if (maxGapSlider) maxGapSlider.dispatchEvent(new Event('input'));
     updatePlaybackGapControls();
     updateReceiveNoiseControls();
 
     updateTiming();
+    if (currentOut) sendDonglePaddleSwap();
 }
 
 
@@ -131,20 +177,32 @@ if (myCallInput) {
     });
 }
 
-[wpmSlider, playbackWpmSlider, playbackLetterGapSlider, playbackWordGapSlider, playbackCustomGapsEnabledCheck, receiveNoiseEnabledCheck, receiveNoiseLevelSlider, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, charGapSlider, maxGapSlider, strictGapCheck,
-    softErrorCheck, skipAfterThreeErrorsCheck, skipAfterErrorsSlider, soundFeedbackCheck, lessonType, shortcutsCategory, shortcutsFrequency, lessonLen, document.getElementById("callsign-suffix"), fileOrder, kochStage, kochScope,
-    noteDitEl, noteDahEl, anyNoteEl].forEach(el => {
+[wpmSlider, playbackWpmSlider, playbackLetterGapSlider, playbackWordGapSlider, playbackCustomGapsEnabledCheck, receiveNoiseEnabledCheck, receiveQsbEnabledCheck, receiveCrackleEnabledCheck, receiveQrmEnabledCheck, receiveNoiseLevelSlider, rxWpmSlider, syncCheck, syncPlaybackCheck, receiveRevealDelaySlider, volSlider, freqSlider, randomToneEnabledCheck, randomToneRangeSlider, randomWpmEnabledCheck, randomWpmRangeSlider, charGapSlider, maxGapSlider, strictGapCheck,
+    softErrorCheck, skipAfterThreeErrorsCheck, skipAfterErrorsSlider, soundFeedbackCheck, lessonDirection, lessonType, qsoType, shortcutsCategory, shortcutsFrequency, lessonLen, document.getElementById("callsign-suffix"), fileOrder, kochStage, kochScope,
+    reversePaddlesEl].forEach(el => {
         if (el) el.addEventListener("change", saveSettings);
     });
 
 document.querySelectorAll(".mode-btn").forEach(btn => btn.addEventListener("click", saveSettings));
 
+const helpLink = document.getElementById("help-link");
+if (helpLink) {
+    helpLink.addEventListener("click", event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const helpWindow = window.open(helpLink.href, "cw-help");
+        if (helpWindow) helpWindow.focus();
+        else window.location.assign(helpLink.href);
+    });
+}
+
 loadSettings();
 const skipAfterErrorsRow = document.getElementById("skip-after-errors-row");
 const skipAfterErrorsOut = document.getElementById("skip-after-errors-out");
+// Aktualizacja limitu błędów.
 function updateSkipAfterErrorsUI() {
     if (skipAfterErrorsRow && skipAfterThreeErrorsCheck) {
-        skipAfterErrorsRow.style.display = skipAfterThreeErrorsCheck.checked ? "flex" : "none";
+        setElementDisplay(skipAfterErrorsRow, skipAfterThreeErrorsCheck.checked ? "flex" : "none");
     }
     if (skipAfterErrorsOut && skipAfterErrorsSlider) {
         const count = Number(skipAfterErrorsSlider.value);
@@ -162,20 +220,40 @@ if (skipAfterErrorsSlider) skipAfterErrorsSlider.addEventListener("input", updat
 updateWpmSyncControls();
 updatePlaybackWpmSyncControls();
 
-const noteSelectorsEl = document.getElementById("note-selectors");
-function updateNoteSelectorsVisibility() {
-    if (noteSelectorsEl && anyNoteEl) {
-        noteSelectorsEl.style.display = anyNoteEl.checked ? "none" : "inline-flex";
-    }
-}
-if (anyNoteEl) {
-    anyNoteEl.addEventListener("change", updateNoteSelectorsVisibility);
-    updateNoteSelectorsVisibility();
-}
-
 updateLessonControlsUI();
 
 nextLessonWord(true, false);
+
+// Przywrócenie ustawień domyślnych.
+const resetSettingsBtn = document.getElementById("reset-settings-btn");
+if (resetSettingsBtn) {
+    resetSettingsBtn.addEventListener("click", async () => {
+        const settingsDialog = document.getElementById("settings-drawer");
+        const settingsToggleBtn = document.getElementById("toggle-settings-btn");
+        const reopenSettingsOnCancel = settingsDialog && settingsDialog.open &&
+            window.matchMedia("(max-width: 700px)").matches;
+        if (reopenSettingsOnCancel) settingsDialog.close();
+
+        const confirmed = await showConfirm({
+            title: "Przywrócić ustawienia domyślne?",
+            msg: "Wszystkie ustawienia zostaną przywrócone do wartości domyślnych. Tej operacji nie można cofnąć.",
+            okText: "Resetuj",
+            cancelText: "Anuluj",
+            icon: "↻",
+            danger: true
+        });
+        if (!confirmed) {
+            if (reopenSettingsOnCancel) {
+                settingsDialog.showModal();
+                if (settingsToggleBtn) settingsToggleBtn.setAttribute("aria-expanded", "true");
+            }
+            return;
+        }
+
+        localStorage.removeItem("cwTrainerPrefs");
+        window.location.reload();
+    });
+}
 
 inSel.addEventListener("change", bindPorts);
 outSel.addEventListener("change", bindPorts);
@@ -183,18 +261,85 @@ updateTiming();
 initAudio();
 ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, initAudio, { once: true }));
 
+// Utrzymanie ekranu aktywnego podczas ćwiczeń.
 let wakeLock = null;
+let wakeIdleTimeout = null;
+
 async function requestWakeLock() {
-    if (!("wakeLock" in navigator)) return;
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
     try {
+        if (wakeLock) return;
         wakeLock = await navigator.wakeLock.request("screen");
         wakeLock.addEventListener("release", () => { wakeLock = null; });
     } catch (e) { }
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") requestWakeLock(); });
-["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, requestWakeLock, { once: true }));
-requestWakeLock();
 
+async function releaseWakeLock() {
+    if (!wakeLock) return;
+    try { await wakeLock.release(); } catch (e) { }
+    wakeLock = null;
+}
+
+function resetWakeIdleTimer() {
+    if (wakeIdleTimeout) clearTimeout(wakeIdleTimeout);
+    if (!wakeAutoEnabled) {
+        releaseWakeLock();
+        return;
+    }
+    requestWakeLock();
+    wakeIdleTimeout = setTimeout(() => {
+        releaseWakeLock();
+        wakeIdleTimeout = null;
+    }, wakeIdleMs);
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") resetWakeIdleTimer();
+});
+["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, resetWakeIdleTimer));
+document.addEventListener("cwActivity", resetWakeIdleTimer);
+document.addEventListener("cwStopActivity", () => resetWakeIdleTimer());
+resetWakeIdleTimer();
+
+const wakeEnabledEl = document.getElementById("wake-auto-enabled");
+const wakeTimeEl = document.getElementById("wake-auto-time");
+if (wakeEnabledEl) {
+    wakeEnabledEl.addEventListener("change", () => {
+        wakeAutoEnabled = wakeEnabledEl.checked;
+        const wakeTimeRow = document.getElementById("wake-auto-time-row");
+        if (wakeTimeRow) setElementDisplay(wakeTimeRow, wakeAutoEnabled ? "flex" : "none");
+        if (wakeAutoEnabled) resetWakeIdleTimer();
+        else releaseWakeLock();
+        saveSettings();
+    });
+}
+if (wakeTimeEl) {
+    wakeTimeEl.addEventListener("input", () => {
+        wakeIdleMs = Number(wakeTimeEl.value) * 60000;
+        const wakeTimeOut = document.getElementById("wake-auto-time-out");
+        if (wakeTimeOut) wakeTimeOut.textContent = `${wakeTimeEl.value} min`;
+        const aboveLimit = Number(wakeTimeEl.value) > 15;
+        wakeTimeEl.classList.toggle("is-over-limit", aboveLimit);
+        wakeTimeEl.style.accentColor = aboveLimit ? "#ff5252" : "";
+        if (aboveLimit) wakeTimeEl.style.setProperty("--slider-color", "#ff5252");
+        else wakeTimeEl.style.removeProperty("--slider-color");
+        resetWakeIdleTimer();
+    });
+    wakeTimeEl.addEventListener("change", () => {
+        wakeIdleMs = Number(wakeTimeEl.value) * 60000;
+        const wakeTimeOut = document.getElementById("wake-auto-time-out");
+        if (wakeTimeOut) wakeTimeOut.textContent = `${wakeTimeEl.value} min`;
+        const aboveLimit = Number(wakeTimeEl.value) > 15;
+        wakeTimeEl.classList.toggle("is-over-limit", aboveLimit);
+        wakeTimeEl.style.accentColor = aboveLimit ? "#ff5252" : "";
+        if (aboveLimit) wakeTimeEl.style.setProperty("--slider-color", "#ff5252");
+        else wakeTimeEl.style.removeProperty("--slider-color");
+        resetWakeIdleTimer();
+        saveSettings();
+    });
+}
+
+// Inicjalizacja połączenia MIDI.
 if (navigator.requestMIDIAccess) {
     navigator.requestMIDIAccess().then(access => {
         midiAccess = access;
@@ -214,6 +359,7 @@ if (navigator.requestMIDIAccess) {
 window.addEventListener("beforeunload", () => {
     if (currentOut) currentOut.send([0xB0, 0x00, 0]);
 });
+// Tryb pełnoekranowy.
 const fsBtn = document.getElementById("fullscreen-btn");
 
 function setFocusMode(active) {
@@ -274,7 +420,7 @@ document.addEventListener("fullscreenchange", () => {
     }
 });
 
-// Instalacja PWA i obsługa trybu offline
+// Instalacja aplikacji i podpowiedzi iOS.
 let installPrompt = null;
 const installBtn = document.getElementById("install-app-btn");
 const installBtnSlot = installBtn ? installBtn.closest(".topbar-action-slot") : null;
@@ -371,9 +517,7 @@ if ("serviceWorker" in navigator) {
     });
 }
 
-/* ============================================================
-   🎛️ Automatyczna aktualizacja postępu i kolorów suwaków M3
-   ============================================================ */
+// Synchronizacja wyglądu suwaków.
 (function initMaterial3Sliders() {
     const syncSlider = (slider) => {
         const min = parseFloat(slider.min) || 0;

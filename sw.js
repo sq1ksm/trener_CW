@@ -1,9 +1,11 @@
-const CACHE_NAME = "trener-cw-v28";
+const CACHE_NAME = "trener-cw-v4.41";
+// Pliki aplikacji dostępne offline.
 const APP_FILES = [
   "./",
   "./index.html",
   "./pomoc.html",
   "./style.css",
+  "./logo.svg?v=2",
   "./morse.js",
   "./lessons.js",
   "./midi.js",
@@ -16,6 +18,7 @@ const APP_FILES = [
   "./icon-512-maskable.png"
 ];
 
+// Instalacja i aktywacja nowej wersji.
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
@@ -36,6 +39,7 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Sieć z pamięcią podręczną jako zapas.
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
